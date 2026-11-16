@@ -68,7 +68,7 @@ const number = (value: number) => Number(value || 0).toLocaleString("id-ID");
 const panelClass = "rounded-2xl border border-emerald-900/10 bg-white shadow-[0_14px_40px_rgba(4,35,31,.06)] dark:border-emerald-300/10 dark:bg-[#0b2623]/90 dark:shadow-[0_18px_55px_rgba(0,0,0,.22)]";
 const inputClass = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-emerald-100/10 dark:bg-[#061d1b] dark:text-emerald-50 dark:placeholder:text-emerald-100/30 dark:focus:border-emerald-400";
 
-const DISCORD_SUPPORT_URL = "https://discord.com/users/882646127541903361"; // Buka profil administrator; pengguna memilih Message untuk memulai DM.
+const DISCORD_SUPPORT_URL = "https://discord.com/users/882646127541903361"; 
 
 export default function DashboardPage() {
   const router = useRouter();
