@@ -34,3 +34,22 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+## Konfigurasi autentikasi
+
+Buat file `.env.local` di root proyek dan isi `AUTH_SECRET` dengan secret acak minimal 32 byte. Kamu bisa membuatnya melalui PowerShell:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+Salin hasilnya ke `.env.local`:
+
+```env
+AUTH_SECRET=PASTE_SECRET_HASIL_GENERATE_DI_SINI
+```
+
+Jangan commit `.env.local` ke Git. Tambahkan `AUTH_SECRET` yang sama ke Environment Variables pada platform deployment. Mengganti `AUTH_SECRET` akan mengakhiri seluruh sesi login yang sedang aktif.
+
+Password akun lama yang masih tersimpan sebagai teks biasa akan di-hash otomatis ketika akun tersebut berhasil login. Password untuk akun baru dan reset password minimal 10 karakter.
