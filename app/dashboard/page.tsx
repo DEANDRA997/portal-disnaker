@@ -42,6 +42,8 @@ const masterKomoditas: Record<string, {
   Tomat: { buyPrice: 800, sellInstansi: 900, sellWarga: 1000, maxTerima: 99999, maxJual: 99999, stokMax: 7500, minHijau: 1000 },
   Jagung: { buyPrice: 800, sellInstansi: 900, sellWarga: 1000, maxTerima: 99999, maxJual: 99999, stokMax: 7500, minHijau: 1000 },
   Jeruk: { buyPrice: 800, sellInstansi: 900, sellWarga: 1000, maxTerima: 99999, maxJual: 99999, stokMax: 7500, minHijau: 1000 },
+  Rubber: { buyPrice: 18000, sellInstansi: 20000, sellWarga: 21000, maxTerima: 99999, maxJual: 99999, stokMax: 1000, minHijau: 500 },
+  "Metal Scrap": { buyPrice: 19000, sellInstansi: 22000, sellWarga: 22000, maxTerima: 99999, maxJual: 99999, stokMax: 1000, minHijau: 500 },
   "Package Ayam": { buyPrice: 1000, sellInstansi: 1100, sellWarga: 1200, maxTerima: 99999, maxJual: 99999, stokMax: 10000, minHijau: 1000 },
 };
 
