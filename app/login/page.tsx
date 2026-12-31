@@ -1,597 +1,195 @@
-"use client";
-
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Landmark,
-  User,
-  Lock,
-  LogIn,
-  ShieldAlert,
-  ArrowRight,
-  CheckCircle2,
-  AlertCircle,
-  MessageCircle,
-  ExternalLink,
-} from "lucide-react";
-import { loginUser } from "../actions";
-
-const PARTICLES = Array.from({ length: 32 }, (_, index) => ({
-  id: index,
-  left: `${(index * 37.7) % 100}%`,
-  duration: `${8 + ((index * 13) % 110) / 10}s`,
-  delay: `${-((index * 19) % 180) / 10}s`,
-  drift: `${((index * 29) % 150) - 75}px`,
-}));
+'use client'
+import {useEffect,useState, type FormEvent} from 'react'
+import {User,Lock,Eye,EyeOff,ArrowRight} from 'lucide-react'
+import {loginUser} from '../actions'
+const night = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" role="img" aria-label="Gedung Disnaker pada malam hari">
+<defs>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#373335"/><stop offset=".5" stop-color="#a58d71"/><stop offset="1" stop-color="#554b42"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#392d26"/><stop offset=".35" stop-color="#d2a66e"/><stop offset="1" stop-color="#6f4d30"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffedbc"/><stop offset=".35" stop-color="#ffc274" stop-opacity=".55"/><stop offset="1" stop-color="#ffb953" stop-opacity="0"/></radialGradient>
+<pattern id="wood" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="#423026"/><rect width="3" height="10" fill="#1c1918"/></pattern>
+<clipPath id="shop"><rect x="391" y="259" width="370" height="144"/></clipPath>
+<clipPath id="garage"><rect x="90" y="260" width="240" height="145"/></clipPath>
+<g id="plant"><path fill="#101a19" d="M0 0Q-38 -26 -24 -50L-8 -24Q-18 -65 0 -80Q16 -60 8 -22L24 -52Q35 -25 0 0"/><path fill="#354533" d="M0 0L-19 -42L0 -20L4 -64L7 -23L23 -37Z"/><path d="M-21 -13H21L16 14H-16Z" fill="#242326"/></g>
+<g id="crate"><rect width="28" height="21" fill="#966238" stroke="#4e3523"/><path d="M13 0V21" stroke="#d9a766" stroke-width="5"/><rect x="2" y="10" width="7" height="5" fill="#ecd0a3"/></g>
+</defs>
+<g id="stars"><circle cx="463" cy="143" r="1" fill="#ffe6ae" style="animation-delay:-1.355496961798696s"/><circle cx="875" cy="150" r="0.7" fill="#ffe6ae" style="animation-delay:-0.5539810315646299s"/><circle cx="524" cy="121" r="1.3" fill="#ffe6ae" style="animation-delay:-1.8418765021780925s"/><circle cx="190" cy="24" r="1" fill="#ffe6ae" style="animation-delay:-0.9102037878735765s"/><circle cx="92" cy="137" r="1.3" fill="#ffe6ae" style="animation-delay:-1.9033583486500456s"/><circle cx="609" cy="101" r="1" fill="#ffe6ae" style="animation-delay:-1.9617676006015214s"/><circle cx="630" cy="40" r="1.3" fill="#ffe6ae" style="animation-delay:-0.04500221084881473s"/><circle cx="541" cy="16" r="0.7" fill="#ffe6ae" style="animation-delay:-0.10695834137964821s"/><circle cx="900" cy="61" r="1.3" fill="#ffe6ae" style="animation-delay:-0.09024776767436571s"/><circle cx="475" cy="83" r="1" fill="#ffe6ae" style="animation-delay:-1.7728783304041724s"/><circle cx="200" cy="132" r="0.7" fill="#ffe6ae" style="animation-delay:-1.9208751237575314s"/><circle cx="511" cy="1" r="1.3" fill="#ffe6ae" style="animation-delay:-0.2549662841259659s"/><circle cx="670" cy="71" r="1" fill="#ffe6ae" style="animation-delay:-2.992968601389253s"/><circle cx="954" cy="21" r="1.3" fill="#ffe6ae" style="animation-delay:-0.7619842286842436s"/><circle cx="776" cy="58" r="1.3" fill="#ffe6ae" style="animation-delay:-0.8671198419426064s"/><circle cx="71" cy="144" r="0.7" fill="#ffe6ae" style="animation-delay:-1.201199414755473s"/><circle cx="866" cy="74" r="1" fill="#ffe6ae" style="animation-delay:-0.20047952140962444s"/><circle cx="17" cy="0" r="0.7" fill="#ffe6ae" style="animation-delay:-0.6291522441888334s"/><circle cx="932" cy="13" r="1" fill="#ffe6ae" style="animation-delay:-1.126389629699862s"/><circle cx="725" cy="101" r="1" fill="#ffe6ae" style="animation-delay:-0.21911503150109368s"/><circle cx="644" cy="50" r="1.3" fill="#ffe6ae" style="animation-delay:-0.8093267605504281s"/><circle cx="89" cy="79" r="1" fill="#ffe6ae" style="animation-delay:-0.04544853338769539s"/><circle cx="419" cy="30" r="0.7" fill="#ffe6ae" style="animation-delay:-0.73916384667939s"/><circle cx="103" cy="2" r="0.7" fill="#ffe6ae" style="animation-delay:-1.3948195382286945s"/><circle cx="498" cy="45" r="1.3" fill="#ffe6ae" style="animation-delay:-1.6778854248311845s"/><circle cx="458" cy="130" r="0.7" fill="#ffe6ae" style="animation-delay:-2.955844217506667s"/><circle cx="787" cy="33" r="1" fill="#ffe6ae" style="animation-delay:-1.9311453711335014s"/><circle cx="119" cy="101" r="1" fill="#ffe6ae" style="animation-delay:-2.970156741429843s"/><circle cx="0" cy="69" r="1.3" fill="#ffe6ae" style="animation-delay:-0.9124354496129685s"/><circle cx="906" cy="5" r="0.7" fill="#ffe6ae" style="animation-delay:-0.5619220821769824s"/><circle cx="874" cy="154" r="1.3" fill="#ffe6ae" style="animation-delay:-1.7308795027509203s"/><circle cx="43" cy="37" r="0.7" fill="#ffe6ae" style="animation-delay:-1.324625043383484s"/><circle cx="9" cy="156" r="1" fill="#ffe6ae" style="animation-delay:-2.4908684334827536s"/><circle cx="395" cy="18" r="0.7" fill="#ffe6ae" style="animation-delay:-0.2703515188857907s"/><circle cx="596" cy="62" r="0.7" fill="#ffe6ae" style="animation-delay:-1.8038515307458163s"/><circle cx="380" cy="159" r="1" fill="#ffe6ae" style="animation-delay:-0.38166327683183554s"/><circle cx="601" cy="123" r="1.3" fill="#ffe6ae" style="animation-delay:-0.40721386372727897s"/><circle cx="395" cy="46" r="1.3" fill="#ffe6ae" style="animation-delay:-0.4624059567781824s"/><circle cx="930" cy="58" r="1.3" fill="#ffe6ae" style="animation-delay:-0.7484956992877488s"/><circle cx="194" cy="40" r="1.3" fill="#ffe6ae" style="animation-delay:-1.886931827822437s"/><circle cx="567" cy="50" r="1.3" fill="#ffe6ae" style="animation-delay:-2.8504075569259357s"/><circle cx="903" cy="123" r="1.3" fill="#ffe6ae" style="animation-delay:-0.2354934235242877s"/><circle cx="48" cy="26" r="0.7" fill="#ffe6ae" style="animation-delay:-0.11608941508134796s"/><circle cx="985" cy="65" r="0.7" fill="#ffe6ae" style="animation-delay:-2.2194859766493615s"/><circle cx="401" cy="65" r="1" fill="#ffe6ae" style="animation-delay:-2.4711535402720584s"/><circle cx="610" cy="125" r="1" fill="#ffe6ae" style="animation-delay:-1.560222637104244s"/><circle cx="951" cy="17" r="0.7" fill="#ffe6ae" style="animation-delay:-0.6851890119753756s"/><circle cx="572" cy="157" r="1.3" fill="#ffe6ae" style="animation-delay:-0.22242022187008093s"/><circle cx="217" cy="52" r="1.3" fill="#ffe6ae" style="animation-delay:-0.04972437923746531s"/><circle cx="275" cy="105" r="1" fill="#ffe6ae" style="animation-delay:-0.7471920861405635s"/><circle cx="47" cy="45" r="1" fill="#ffe6ae" style="animation-delay:-1.106356111116788s"/><circle cx="585" cy="33" r="0.7" fill="#ffe6ae" style="animation-delay:-1.0864354700984427s"/><circle cx="912" cy="115" r="1" fill="#ffe6ae" style="animation-delay:-1.9707961395287161s"/><circle cx="707" cy="133" r="1.3" fill="#ffe6ae" style="animation-delay:-2.8405629502314445s"/><circle cx="604" cy="8" r="0.7" fill="#ffe6ae" style="animation-delay:-1.4243786910968819s"/><circle cx="366" cy="79" r="0.7" fill="#ffe6ae" style="animation-delay:-0.06377753462730418s"/><circle cx="651" cy="19" r="1" fill="#ffe6ae" style="animation-delay:-0.20181172483782406s"/><circle cx="318" cy="81" r="0.7" fill="#ffe6ae" style="animation-delay:-2.998072879145266s"/><circle cx="77" cy="115" r="1.3" fill="#ffe6ae" style="animation-delay:-1.103327700577799s"/><circle cx="45" cy="33" r="1" fill="#ffe6ae" style="animation-delay:-1.0555022899417612s"/><circle cx="701" cy="121" r="0.7" fill="#ffe6ae" style="animation-delay:-2.6133037773660326s"/><circle cx="427" cy="7" r="1" fill="#ffe6ae" style="animation-delay:-1.7184224951535283s"/><circle cx="639" cy="97" r="1" fill="#ffe6ae" style="animation-delay:-1.7480366754333785s"/><circle cx="623" cy="18" r="0.7" fill="#ffe6ae" style="animation-delay:-0.271945297108687s"/><circle cx="118" cy="65" r="1" fill="#ffe6ae" style="animation-delay:-2.1846212296966434s"/><circle cx="397" cy="148" r="1" fill="#ffe6ae" style="animation-delay:-1.3215674861361584s"/><circle cx="858" cy="138" r="0.7" fill="#ffe6ae" style="animation-delay:-1.5560914222198017s"/><circle cx="526" cy="7" r="1" fill="#ffe6ae" style="animation-delay:-1.8038557936489337s"/><circle cx="492" cy="5" r="0.7" fill="#ffe6ae" style="animation-delay:-2.872187302224368s"/><circle cx="115" cy="127" r="1.3" fill="#ffe6ae" style="animation-delay:-1.9803947639569102s"/><circle cx="497" cy="65" r="0.7" fill="#ffe6ae" style="animation-delay:-1.1038540520004771s"/><circle cx="146" cy="156" r="0.7" fill="#ffe6ae" style="animation-delay:-1.5551838614703821s"/><circle cx="771" cy="87" r="1.3" fill="#ffe6ae" style="animation-delay:-2.7909042934015202s"/><circle cx="510" cy="61" r="1" fill="#ffe6ae" style="animation-delay:-1.2142715081400959s"/><circle cx="256" cy="50" r="1.3" fill="#ffe6ae" style="animation-delay:-1.2926858470673945s"/><circle cx="825" cy="51" r="0.7" fill="#ffe6ae" style="animation-delay:-1.153256048699709s"/><circle cx="597" cy="81" r="0.7" fill="#ffe6ae" style="animation-delay:-0.4085289791498944s"/><circle cx="508" cy="89" r="0.7" fill="#ffe6ae" style="animation-delay:-2.13365328455282s"/><circle cx="972" cy="70" r="0.7" fill="#ffe6ae" style="animation-delay:-0.33848812693318964s"/><circle cx="482" cy="70" r="0.7" fill="#ffe6ae" style="animation-delay:-2.4926884266879736s"/><circle cx="391" cy="133" r="1" fill="#ffe6ae" style="animation-delay:-2.0164418961563326s"/><circle cx="733" cy="159" r="1" fill="#ffe6ae" style="animation-delay:-0.9610386433008137s"/><circle cx="848" cy="8" r="1" fill="#ffe6ae" style="animation-delay:-2.618487163056907s"/><circle cx="42" cy="71" r="1.3" fill="#ffe6ae" style="animation-delay:-1.0626441458395943s"/><circle cx="664" cy="144" r="0.7" fill="#ffe6ae" style="animation-delay:-1.9229566261741777s"/><circle cx="414" cy="116" r="0.7" fill="#ffe6ae" style="animation-delay:-0.07417952498524916s"/><circle cx="849" cy="68" r="0.7" fill="#ffe6ae" style="animation-delay:-2.337762843240973s"/><circle cx="815" cy="12" r="1.3" fill="#ffe6ae" style="animation-delay:-0.3459145154017381s"/></g><circle cx="844" cy="83" r="72" fill="url(#light)" opacity=".32"/><circle cx="844" cy="83" r="23" fill="#ffedc7"/>
+<g opacity=".57"><rect x="8" y="116" width="36" height="214" fill="#101b28"/><rect x="20" y="136" width="4" height="5" fill="#cdaf78"/><rect x="36" y="136" width="4" height="5" fill="#cdaf78"/><rect x="12" y="148" width="4" height="5" fill="#cdaf78"/><rect x="36" y="148" width="4" height="5" fill="#cdaf78"/><rect x="12" y="160" width="4" height="5" fill="#cdaf78"/><rect x="20" y="184" width="4" height="5" fill="#cdaf78"/><rect x="12" y="196" width="4" height="5" fill="#cdaf78"/><rect x="36" y="220" width="4" height="5" fill="#cdaf78"/><rect x="12" y="244" width="4" height="5" fill="#cdaf78"/><rect x="28" y="268" width="4" height="5" fill="#cdaf78"/><rect x="36" y="280" width="4" height="5" fill="#cdaf78"/><rect x="20" y="292" width="4" height="5" fill="#cdaf78"/><rect x="36" y="292" width="4" height="5" fill="#cdaf78"/><rect x="46" y="145" width="36" height="185" fill="#101b28"/><rect x="50" y="201" width="4" height="5" fill="#cdaf78"/><rect x="74" y="201" width="4" height="5" fill="#cdaf78"/><rect x="58" y="225" width="4" height="5" fill="#cdaf78"/><rect x="74" y="225" width="4" height="5" fill="#cdaf78"/><rect x="66" y="237" width="4" height="5" fill="#cdaf78"/><rect x="74" y="237" width="4" height="5" fill="#cdaf78"/><rect x="66" y="249" width="4" height="5" fill="#cdaf78"/><rect x="66" y="261" width="4" height="5" fill="#cdaf78"/><rect x="74" y="261" width="4" height="5" fill="#cdaf78"/><rect x="50" y="273" width="4" height="5" fill="#cdaf78"/><rect x="66" y="285" width="4" height="5" fill="#cdaf78"/><rect x="84" y="170" width="36" height="160" fill="#101b28"/><rect x="96" y="178" width="4" height="5" fill="#cdaf78"/><rect x="88" y="190" width="4" height="5" fill="#cdaf78"/><rect x="104" y="190" width="4" height="5" fill="#cdaf78"/><rect x="112" y="190" width="4" height="5" fill="#cdaf78"/><rect x="88" y="202" width="4" height="5" fill="#cdaf78"/><rect x="96" y="214" width="4" height="5" fill="#cdaf78"/><rect x="112" y="214" width="4" height="5" fill="#cdaf78"/><rect x="96" y="226" width="4" height="5" fill="#cdaf78"/><rect x="104" y="226" width="4" height="5" fill="#cdaf78"/><rect x="88" y="250" width="4" height="5" fill="#cdaf78"/><rect x="96" y="250" width="4" height="5" fill="#cdaf78"/><rect x="88" y="274" width="4" height="5" fill="#cdaf78"/><rect x="112" y="286" width="4" height="5" fill="#cdaf78"/><rect x="104" y="298" width="4" height="5" fill="#cdaf78"/><rect x="112" y="298" width="4" height="5" fill="#cdaf78"/><rect x="122" y="196" width="36" height="134" fill="#101b28"/><rect x="126" y="204" width="4" height="5" fill="#cdaf78"/><rect x="142" y="216" width="4" height="5" fill="#cdaf78"/><rect x="134" y="228" width="4" height="5" fill="#cdaf78"/><rect x="134" y="264" width="4" height="5" fill="#cdaf78"/><rect x="142" y="276" width="4" height="5" fill="#cdaf78"/><rect x="150" y="276" width="4" height="5" fill="#cdaf78"/><rect x="126" y="288" width="4" height="5" fill="#cdaf78"/><rect x="134" y="288" width="4" height="5" fill="#cdaf78"/><rect x="142" y="288" width="4" height="5" fill="#cdaf78"/><rect x="134" y="300" width="4" height="5" fill="#cdaf78"/><rect x="150" y="300" width="4" height="5" fill="#cdaf78"/><rect x="160" y="115" width="36" height="215" fill="#101b28"/><rect x="172" y="135" width="4" height="5" fill="#cdaf78"/><rect x="164" y="147" width="4" height="5" fill="#cdaf78"/><rect x="164" y="159" width="4" height="5" fill="#cdaf78"/><rect x="172" y="159" width="4" height="5" fill="#cdaf78"/><rect x="188" y="159" width="4" height="5" fill="#cdaf78"/><rect x="180" y="195" width="4" height="5" fill="#cdaf78"/><rect x="188" y="231" width="4" height="5" fill="#cdaf78"/><rect x="180" y="243" width="4" height="5" fill="#cdaf78"/><rect x="180" y="255" width="4" height="5" fill="#cdaf78"/><rect x="188" y="291" width="4" height="5" fill="#cdaf78"/><rect x="198" y="181" width="36" height="149" fill="#101b28"/><rect x="202" y="189" width="4" height="5" fill="#cdaf78"/><rect x="210" y="189" width="4" height="5" fill="#cdaf78"/><rect x="218" y="201" width="4" height="5" fill="#cdaf78"/><rect x="226" y="201" width="4" height="5" fill="#cdaf78"/><rect x="202" y="213" width="4" height="5" fill="#cdaf78"/><rect x="218" y="225" width="4" height="5" fill="#cdaf78"/><rect x="210" y="273" width="4" height="5" fill="#cdaf78"/><rect x="218" y="285" width="4" height="5" fill="#cdaf78"/><rect x="218" y="297" width="4" height="5" fill="#cdaf78"/><rect x="236" y="177" width="36" height="153" fill="#101b28"/><rect x="240" y="185" width="4" height="5" fill="#cdaf78"/><rect x="248" y="185" width="4" height="5" fill="#cdaf78"/><rect x="256" y="197" width="4" height="5" fill="#cdaf78"/><rect x="248" y="209" width="4" height="5" fill="#cdaf78"/><rect x="256" y="221" width="4" height="5" fill="#cdaf78"/><rect x="256" y="245" width="4" height="5" fill="#cdaf78"/><rect x="248" y="257" width="4" height="5" fill="#cdaf78"/><rect x="256" y="257" width="4" height="5" fill="#cdaf78"/><rect x="240" y="269" width="4" height="5" fill="#cdaf78"/><rect x="240" y="281" width="4" height="5" fill="#cdaf78"/><rect x="274" y="133" width="36" height="197" fill="#101b28"/><rect x="286" y="153" width="4" height="5" fill="#cdaf78"/><rect x="286" y="165" width="4" height="5" fill="#cdaf78"/><rect x="294" y="165" width="4" height="5" fill="#cdaf78"/><rect x="302" y="165" width="4" height="5" fill="#cdaf78"/><rect x="302" y="177" width="4" height="5" fill="#cdaf78"/><rect x="294" y="189" width="4" height="5" fill="#cdaf78"/><rect x="302" y="189" width="4" height="5" fill="#cdaf78"/><rect x="278" y="201" width="4" height="5" fill="#cdaf78"/><rect x="286" y="201" width="4" height="5" fill="#cdaf78"/><rect x="294" y="201" width="4" height="5" fill="#cdaf78"/><rect x="302" y="201" width="4" height="5" fill="#cdaf78"/><rect x="294" y="213" width="4" height="5" fill="#cdaf78"/><rect x="302" y="213" width="4" height="5" fill="#cdaf78"/><rect x="286" y="237" width="4" height="5" fill="#cdaf78"/><rect x="302" y="261" width="4" height="5" fill="#cdaf78"/><rect x="278" y="273" width="4" height="5" fill="#cdaf78"/><rect x="294" y="285" width="4" height="5" fill="#cdaf78"/><rect x="312" y="158" width="36" height="172" fill="#101b28"/><rect x="324" y="178" width="4" height="5" fill="#cdaf78"/><rect x="332" y="178" width="4" height="5" fill="#cdaf78"/><rect x="316" y="190" width="4" height="5" fill="#cdaf78"/><rect x="316" y="202" width="4" height="5" fill="#cdaf78"/><rect x="324" y="202" width="4" height="5" fill="#cdaf78"/><rect x="324" y="214" width="4" height="5" fill="#cdaf78"/><rect x="332" y="250" width="4" height="5" fill="#cdaf78"/><rect x="316" y="274" width="4" height="5" fill="#cdaf78"/><rect x="332" y="286" width="4" height="5" fill="#cdaf78"/><rect x="324" y="298" width="4" height="5" fill="#cdaf78"/><rect x="332" y="298" width="4" height="5" fill="#cdaf78"/><rect x="350" y="172" width="36" height="158" fill="#101b28"/><rect x="354" y="180" width="4" height="5" fill="#cdaf78"/><rect x="370" y="180" width="4" height="5" fill="#cdaf78"/><rect x="362" y="204" width="4" height="5" fill="#cdaf78"/><rect x="370" y="204" width="4" height="5" fill="#cdaf78"/><rect x="354" y="216" width="4" height="5" fill="#cdaf78"/><rect x="370" y="216" width="4" height="5" fill="#cdaf78"/><rect x="362" y="252" width="4" height="5" fill="#cdaf78"/><rect x="354" y="264" width="4" height="5" fill="#cdaf78"/><rect x="370" y="264" width="4" height="5" fill="#cdaf78"/><rect x="370" y="276" width="4" height="5" fill="#cdaf78"/><rect x="354" y="288" width="4" height="5" fill="#cdaf78"/><rect x="378" y="288" width="4" height="5" fill="#cdaf78"/><rect x="362" y="300" width="4" height="5" fill="#cdaf78"/><rect x="370" y="300" width="4" height="5" fill="#cdaf78"/><rect x="388" y="121" width="36" height="209" fill="#101b28"/><rect x="392" y="129" width="4" height="5" fill="#cdaf78"/><rect x="400" y="129" width="4" height="5" fill="#cdaf78"/><rect x="416" y="141" width="4" height="5" fill="#cdaf78"/><rect x="392" y="165" width="4" height="5" fill="#cdaf78"/><rect x="392" y="177" width="4" height="5" fill="#cdaf78"/><rect x="392" y="189" width="4" height="5" fill="#cdaf78"/><rect x="392" y="249" width="4" height="5" fill="#cdaf78"/><rect x="416" y="249" width="4" height="5" fill="#cdaf78"/><rect x="392" y="261" width="4" height="5" fill="#cdaf78"/><rect x="408" y="273" width="4" height="5" fill="#cdaf78"/><rect x="392" y="297" width="4" height="5" fill="#cdaf78"/><rect x="426" y="201" width="36" height="129" fill="#101b28"/><rect x="438" y="209" width="4" height="5" fill="#cdaf78"/><rect x="446" y="221" width="4" height="5" fill="#cdaf78"/><rect x="430" y="233" width="4" height="5" fill="#cdaf78"/><rect x="446" y="233" width="4" height="5" fill="#cdaf78"/><rect x="446" y="245" width="4" height="5" fill="#cdaf78"/><rect x="454" y="245" width="4" height="5" fill="#cdaf78"/><rect x="438" y="257" width="4" height="5" fill="#cdaf78"/><rect x="454" y="281" width="4" height="5" fill="#cdaf78"/><rect x="438" y="293" width="4" height="5" fill="#cdaf78"/><rect x="464" y="123" width="36" height="207" fill="#101b28"/><rect x="492" y="143" width="4" height="5" fill="#cdaf78"/><rect x="468" y="155" width="4" height="5" fill="#cdaf78"/><rect x="476" y="155" width="4" height="5" fill="#cdaf78"/><rect x="484" y="167" width="4" height="5" fill="#cdaf78"/><rect x="468" y="191" width="4" height="5" fill="#cdaf78"/><rect x="484" y="203" width="4" height="5" fill="#cdaf78"/><rect x="476" y="227" width="4" height="5" fill="#cdaf78"/><rect x="484" y="227" width="4" height="5" fill="#cdaf78"/><rect x="468" y="239" width="4" height="5" fill="#cdaf78"/><rect x="484" y="239" width="4" height="5" fill="#cdaf78"/><rect x="492" y="251" width="4" height="5" fill="#cdaf78"/><rect x="476" y="263" width="4" height="5" fill="#cdaf78"/><rect x="492" y="263" width="4" height="5" fill="#cdaf78"/><rect x="468" y="275" width="4" height="5" fill="#cdaf78"/><rect x="476" y="275" width="4" height="5" fill="#cdaf78"/><rect x="468" y="287" width="4" height="5" fill="#cdaf78"/><rect x="476" y="287" width="4" height="5" fill="#cdaf78"/><rect x="502" y="120" width="36" height="210" fill="#101b28"/><rect x="522" y="140" width="4" height="5" fill="#cdaf78"/><rect x="514" y="164" width="4" height="5" fill="#cdaf78"/><rect x="514" y="176" width="4" height="5" fill="#cdaf78"/><rect x="530" y="188" width="4" height="5" fill="#cdaf78"/><rect x="514" y="212" width="4" height="5" fill="#cdaf78"/><rect x="530" y="224" width="4" height="5" fill="#cdaf78"/><rect x="522" y="236" width="4" height="5" fill="#cdaf78"/><rect x="530" y="236" width="4" height="5" fill="#cdaf78"/><rect x="506" y="248" width="4" height="5" fill="#cdaf78"/><rect x="530" y="260" width="4" height="5" fill="#cdaf78"/><rect x="514" y="272" width="4" height="5" fill="#cdaf78"/><rect x="522" y="284" width="4" height="5" fill="#cdaf78"/><rect x="530" y="296" width="4" height="5" fill="#cdaf78"/><rect x="540" y="208" width="36" height="122" fill="#101b28"/><rect x="544" y="216" width="4" height="5" fill="#cdaf78"/><rect x="552" y="228" width="4" height="5" fill="#cdaf78"/><rect x="552" y="252" width="4" height="5" fill="#cdaf78"/><rect x="544" y="276" width="4" height="5" fill="#cdaf78"/><rect x="560" y="276" width="4" height="5" fill="#cdaf78"/><rect x="544" y="288" width="4" height="5" fill="#cdaf78"/><rect x="568" y="288" width="4" height="5" fill="#cdaf78"/><rect x="544" y="300" width="4" height="5" fill="#cdaf78"/><rect x="560" y="300" width="4" height="5" fill="#cdaf78"/><rect x="578" y="195" width="36" height="135" fill="#101b28"/><rect x="590" y="203" width="4" height="5" fill="#cdaf78"/><rect x="606" y="263" width="4" height="5" fill="#cdaf78"/><rect x="606" y="287" width="4" height="5" fill="#cdaf78"/><rect x="582" y="299" width="4" height="5" fill="#cdaf78"/><rect x="616" y="109" width="36" height="221" fill="#101b28"/><rect x="628" y="117" width="4" height="5" fill="#cdaf78"/><rect x="628" y="153" width="4" height="5" fill="#cdaf78"/><rect x="620" y="165" width="4" height="5" fill="#cdaf78"/><rect x="628" y="165" width="4" height="5" fill="#cdaf78"/><rect x="644" y="165" width="4" height="5" fill="#cdaf78"/><rect x="628" y="189" width="4" height="5" fill="#cdaf78"/><rect x="636" y="189" width="4" height="5" fill="#cdaf78"/><rect x="636" y="201" width="4" height="5" fill="#cdaf78"/><rect x="620" y="213" width="4" height="5" fill="#cdaf78"/><rect x="628" y="225" width="4" height="5" fill="#cdaf78"/><rect x="628" y="237" width="4" height="5" fill="#cdaf78"/><rect x="620" y="249" width="4" height="5" fill="#cdaf78"/><rect x="620" y="261" width="4" height="5" fill="#cdaf78"/><rect x="628" y="273" width="4" height="5" fill="#cdaf78"/><rect x="620" y="297" width="4" height="5" fill="#cdaf78"/><rect x="654" y="202" width="36" height="128" fill="#101b28"/><rect x="666" y="210" width="4" height="5" fill="#cdaf78"/><rect x="674" y="210" width="4" height="5" fill="#cdaf78"/><rect x="666" y="222" width="4" height="5" fill="#cdaf78"/><rect x="674" y="222" width="4" height="5" fill="#cdaf78"/><rect x="682" y="222" width="4" height="5" fill="#cdaf78"/><rect x="674" y="246" width="4" height="5" fill="#cdaf78"/><rect x="674" y="258" width="4" height="5" fill="#cdaf78"/><rect x="658" y="270" width="4" height="5" fill="#cdaf78"/><rect x="666" y="282" width="4" height="5" fill="#cdaf78"/><rect x="682" y="282" width="4" height="5" fill="#cdaf78"/><rect x="658" y="294" width="4" height="5" fill="#cdaf78"/><rect x="674" y="294" width="4" height="5" fill="#cdaf78"/><rect x="682" y="294" width="4" height="5" fill="#cdaf78"/><rect x="692" y="199" width="36" height="131" fill="#101b28"/><rect x="696" y="207" width="4" height="5" fill="#cdaf78"/><rect x="704" y="207" width="4" height="5" fill="#cdaf78"/><rect x="720" y="207" width="4" height="5" fill="#cdaf78"/><rect x="704" y="219" width="4" height="5" fill="#cdaf78"/><rect x="712" y="231" width="4" height="5" fill="#cdaf78"/><rect x="696" y="243" width="4" height="5" fill="#cdaf78"/><rect x="704" y="243" width="4" height="5" fill="#cdaf78"/><rect x="712" y="255" width="4" height="5" fill="#cdaf78"/><rect x="720" y="279" width="4" height="5" fill="#cdaf78"/><rect x="720" y="291" width="4" height="5" fill="#cdaf78"/><rect x="730" y="194" width="36" height="136" fill="#101b28"/><rect x="742" y="202" width="4" height="5" fill="#cdaf78"/><rect x="758" y="202" width="4" height="5" fill="#cdaf78"/><rect x="750" y="214" width="4" height="5" fill="#cdaf78"/><rect x="758" y="226" width="4" height="5" fill="#cdaf78"/><rect x="734" y="238" width="4" height="5" fill="#cdaf78"/><rect x="742" y="238" width="4" height="5" fill="#cdaf78"/><rect x="742" y="250" width="4" height="5" fill="#cdaf78"/><rect x="758" y="250" width="4" height="5" fill="#cdaf78"/><rect x="734" y="274" width="4" height="5" fill="#cdaf78"/><rect x="742" y="274" width="4" height="5" fill="#cdaf78"/><rect x="758" y="274" width="4" height="5" fill="#cdaf78"/><rect x="758" y="286" width="4" height="5" fill="#cdaf78"/><rect x="742" y="298" width="4" height="5" fill="#cdaf78"/><rect x="758" y="298" width="4" height="5" fill="#cdaf78"/><rect x="768" y="135" width="36" height="195" fill="#101b28"/><rect x="772" y="143" width="4" height="5" fill="#cdaf78"/><rect x="788" y="167" width="4" height="5" fill="#cdaf78"/><rect x="780" y="179" width="4" height="5" fill="#cdaf78"/><rect x="780" y="191" width="4" height="5" fill="#cdaf78"/><rect x="772" y="203" width="4" height="5" fill="#cdaf78"/><rect x="788" y="227" width="4" height="5" fill="#cdaf78"/><rect x="780" y="239" width="4" height="5" fill="#cdaf78"/><rect x="788" y="239" width="4" height="5" fill="#cdaf78"/><rect x="788" y="251" width="4" height="5" fill="#cdaf78"/><rect x="796" y="251" width="4" height="5" fill="#cdaf78"/><rect x="796" y="275" width="4" height="5" fill="#cdaf78"/><rect x="788" y="287" width="4" height="5" fill="#cdaf78"/><rect x="772" y="299" width="4" height="5" fill="#cdaf78"/><rect x="788" y="299" width="4" height="5" fill="#cdaf78"/><rect x="806" y="205" width="36" height="125" fill="#101b28"/><rect x="810" y="213" width="4" height="5" fill="#cdaf78"/><rect x="818" y="213" width="4" height="5" fill="#cdaf78"/><rect x="826" y="213" width="4" height="5" fill="#cdaf78"/><rect x="818" y="237" width="4" height="5" fill="#cdaf78"/><rect x="834" y="237" width="4" height="5" fill="#cdaf78"/><rect x="826" y="249" width="4" height="5" fill="#cdaf78"/><rect x="834" y="249" width="4" height="5" fill="#cdaf78"/><rect x="810" y="261" width="4" height="5" fill="#cdaf78"/><rect x="818" y="261" width="4" height="5" fill="#cdaf78"/><rect x="818" y="273" width="4" height="5" fill="#cdaf78"/><rect x="834" y="273" width="4" height="5" fill="#cdaf78"/><rect x="818" y="297" width="4" height="5" fill="#cdaf78"/><rect x="844" y="113" width="36" height="217" fill="#101b28"/><rect x="864" y="121" width="4" height="5" fill="#cdaf78"/><rect x="848" y="145" width="4" height="5" fill="#cdaf78"/><rect x="864" y="145" width="4" height="5" fill="#cdaf78"/><rect x="872" y="145" width="4" height="5" fill="#cdaf78"/><rect x="848" y="193" width="4" height="5" fill="#cdaf78"/><rect x="872" y="193" width="4" height="5" fill="#cdaf78"/><rect x="864" y="205" width="4" height="5" fill="#cdaf78"/><rect x="864" y="217" width="4" height="5" fill="#cdaf78"/><rect x="864" y="229" width="4" height="5" fill="#cdaf78"/><rect x="864" y="241" width="4" height="5" fill="#cdaf78"/><rect x="864" y="253" width="4" height="5" fill="#cdaf78"/><rect x="848" y="265" width="4" height="5" fill="#cdaf78"/><rect x="848" y="277" width="4" height="5" fill="#cdaf78"/><rect x="864" y="277" width="4" height="5" fill="#cdaf78"/><rect x="848" y="289" width="4" height="5" fill="#cdaf78"/><rect x="882" y="164" width="36" height="166" fill="#101b28"/><rect x="886" y="184" width="4" height="5" fill="#cdaf78"/><rect x="910" y="184" width="4" height="5" fill="#cdaf78"/><rect x="894" y="196" width="4" height="5" fill="#cdaf78"/><rect x="902" y="208" width="4" height="5" fill="#cdaf78"/><rect x="910" y="208" width="4" height="5" fill="#cdaf78"/><rect x="910" y="220" width="4" height="5" fill="#cdaf78"/><rect x="894" y="232" width="4" height="5" fill="#cdaf78"/><rect x="894" y="268" width="4" height="5" fill="#cdaf78"/><rect x="902" y="280" width="4" height="5" fill="#cdaf78"/><rect x="910" y="280" width="4" height="5" fill="#cdaf78"/><rect x="920" y="122" width="36" height="208" fill="#101b28"/><rect x="932" y="130" width="4" height="5" fill="#cdaf78"/><rect x="940" y="130" width="4" height="5" fill="#cdaf78"/><rect x="948" y="130" width="4" height="5" fill="#cdaf78"/><rect x="948" y="142" width="4" height="5" fill="#cdaf78"/><rect x="948" y="154" width="4" height="5" fill="#cdaf78"/><rect x="924" y="178" width="4" height="5" fill="#cdaf78"/><rect x="932" y="178" width="4" height="5" fill="#cdaf78"/><rect x="940" y="178" width="4" height="5" fill="#cdaf78"/><rect x="924" y="190" width="4" height="5" fill="#cdaf78"/><rect x="940" y="190" width="4" height="5" fill="#cdaf78"/><rect x="948" y="190" width="4" height="5" fill="#cdaf78"/><rect x="924" y="202" width="4" height="5" fill="#cdaf78"/><rect x="940" y="262" width="4" height="5" fill="#cdaf78"/><rect x="940" y="286" width="4" height="5" fill="#cdaf78"/><rect x="940" y="298" width="4" height="5" fill="#cdaf78"/><rect x="958" y="129" width="36" height="201" fill="#101b28"/><rect x="962" y="161" width="4" height="5" fill="#cdaf78"/><rect x="986" y="161" width="4" height="5" fill="#cdaf78"/><rect x="962" y="173" width="4" height="5" fill="#cdaf78"/><rect x="970" y="173" width="4" height="5" fill="#cdaf78"/><rect x="970" y="185" width="4" height="5" fill="#cdaf78"/><rect x="962" y="209" width="4" height="5" fill="#cdaf78"/><rect x="978" y="209" width="4" height="5" fill="#cdaf78"/><rect x="986" y="209" width="4" height="5" fill="#cdaf78"/><rect x="962" y="221" width="4" height="5" fill="#cdaf78"/><rect x="986" y="221" width="4" height="5" fill="#cdaf78"/><rect x="970" y="233" width="4" height="5" fill="#cdaf78"/><rect x="962" y="257" width="4" height="5" fill="#cdaf78"/><rect x="970" y="281" width="4" height="5" fill="#cdaf78"/><rect x="978" y="281" width="4" height="5" fill="#cdaf78"/><rect x="986" y="281" width="4" height="5" fill="#cdaf78"/><rect x="970" y="293" width="4" height="5" fill="#cdaf78"/><rect x="986" y="293" width="4" height="5" fill="#cdaf78"/></g>
+<ellipse cx="500" cy="420" rx="493" ry="54" fill="#070e17"/>
+<path d="M56 388H944L995 431H5Z" fill="#4b4643"/><path d="M5 431H995V439H5Z" fill="#1c2129"/>
+<rect x="63" y="197" width="874" height="208" fill="url(#wall)"/>
+<rect x="352" y="200" width="438" height="205" fill="url(#wood)"/>
+<path d="M31 201L171 135H293L355 162H742L780 145H875L969 201Z" fill="#171c24" stroke="#5f6263" stroke-width="2"/>
+<path d="M31 201L353 178L774 178L969 201V214H31Z" fill="#101318"/>
+<path d="M49 211L351 188H778L954 211" stroke="#d1aa72" fill="none" stroke-width="2"/>
+<rect x="368" y="202" width="416" height="52" fill="#221e1c"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" fill="#fff2cf">
+<text x="210" y="246" font-size="21" letter-spacing="5">GUDANG</text>
+<text x="576" y="226" font-size="18" letter-spacing="1.5">LOKASI PENJUALAN DISNAKER</text>
+<text x="576" y="243" font-size="9" letter-spacing="2">PRODUK UMKM &amp; HASIL PELATIHAN KERJA</text>
+<text x="864" y="342" font-size="17" letter-spacing="1">DISNAKER</text>
+</g>
+<image href="/portal-disnaker-logo.png" x="824" y="244" width="80" height="80"/>
+<rect x="85" y="255" width="250" height="150" fill="#0d0e10"/>
+<g clip-path="url(#garage)" id="inside"><rect x="90" y="260" width="240" height="145" fill="url(#glass)"/>
+<path d="M90 260L160 296H260L330 260M90 405L160 359H260L330 405" fill="#594532"/>
+<path d="M160 277H260M179 289H241" stroke="#fff4ca" stroke-width="4"/>
+<use href="#crate" x="91" y="308"/><use href="#crate" x="91" y="330"/><use href="#crate" x="91" y="352"/><use href="#crate" x="91" y="374"/><use href="#crate" x="120" y="308"/><use href="#crate" x="120" y="330"/><use href="#crate" x="120" y="352"/><use href="#crate" x="120" y="374"/><use href="#crate" x="271" y="308"/><use href="#crate" x="271" y="330"/><use href="#crate" x="271" y="352"/><use href="#crate" x="271" y="374"/><use href="#crate" x="300" y="308"/><use href="#crate" x="300" y="330"/><use href="#crate" x="300" y="352"/><use href="#crate" x="300" y="374"/>
+<g id="lift"><path d="M174 390V362H204L211 375H230V390Z" fill="#eb9e2a"/><path d="M186 362V340H212L222 377M230 331V389H263" stroke="#1c1c1c" stroke-width="5" fill="none"/><circle cx="187" cy="391" r="9"/><circle cx="219" cy="391" r="9"/></g></g>
+<g clip-path="url(#shop)"><rect x="391" y="259" width="370" height="144" fill="url(#glass)"/>
+<path d="M391 259L468 291H693L761 259M391 403L465 369H693L761 403" fill="#dfb985"/>
+<rect x="410" y="301" width="93" height="67" fill="#513424"/><rect x="415" y="306" width="8" height="13" fill="#655444"/><rect x="426" y="306" width="8" height="13" fill="#a97343"/><rect x="437" y="306" width="8" height="13" fill="#655444"/><rect x="448" y="306" width="8" height="13" fill="#c8ae77"/><rect x="459" y="306" width="8" height="13" fill="#655444"/><rect x="470" y="306" width="8" height="13" fill="#e0c296"/><rect x="481" y="306" width="8" height="13" fill="#655444"/><rect x="492" y="306" width="8" height="13" fill="#655444"/><rect x="415" y="327" width="8" height="13" fill="#c8ae77"/><rect x="426" y="327" width="8" height="13" fill="#a97343"/><rect x="437" y="327" width="8" height="13" fill="#e0c296"/><rect x="448" y="327" width="8" height="13" fill="#c8ae77"/><rect x="459" y="327" width="8" height="13" fill="#655444"/><rect x="470" y="327" width="8" height="13" fill="#655444"/><rect x="481" y="327" width="8" height="13" fill="#a97343"/><rect x="492" y="327" width="8" height="13" fill="#c8ae77"/><rect x="415" y="348" width="8" height="13" fill="#a97343"/><rect x="426" y="348" width="8" height="13" fill="#a97343"/><rect x="437" y="348" width="8" height="13" fill="#655444"/><rect x="448" y="348" width="8" height="13" fill="#a97343"/><rect x="459" y="348" width="8" height="13" fill="#a97343"/><rect x="470" y="348" width="8" height="13" fill="#c8ae77"/><rect x="481" y="348" width="8" height="13" fill="#655444"/><rect x="492" y="348" width="8" height="13" fill="#e0c296"/><rect x="652" y="301" width="93" height="67" fill="#513424"/><rect x="657" y="306" width="8" height="13" fill="#c8ae77"/><rect x="668" y="306" width="8" height="13" fill="#c8ae77"/><rect x="679" y="306" width="8" height="13" fill="#e0c296"/><rect x="690" y="306" width="8" height="13" fill="#e0c296"/><rect x="701" y="306" width="8" height="13" fill="#a97343"/><rect x="712" y="306" width="8" height="13" fill="#e0c296"/><rect x="723" y="306" width="8" height="13" fill="#655444"/><rect x="734" y="306" width="8" height="13" fill="#e0c296"/><rect x="657" y="327" width="8" height="13" fill="#a97343"/><rect x="668" y="327" width="8" height="13" fill="#c8ae77"/><rect x="679" y="327" width="8" height="13" fill="#655444"/><rect x="690" y="327" width="8" height="13" fill="#655444"/><rect x="701" y="327" width="8" height="13" fill="#c8ae77"/><rect x="712" y="327" width="8" height="13" fill="#655444"/><rect x="723" y="327" width="8" height="13" fill="#c8ae77"/><rect x="734" y="327" width="8" height="13" fill="#e0c296"/><rect x="657" y="348" width="8" height="13" fill="#a97343"/><rect x="668" y="348" width="8" height="13" fill="#c8ae77"/><rect x="679" y="348" width="8" height="13" fill="#a97343"/><rect x="690" y="348" width="8" height="13" fill="#c8ae77"/><rect x="701" y="348" width="8" height="13" fill="#a97343"/><rect x="712" y="348" width="8" height="13" fill="#a97343"/><rect x="723" y="348" width="8" height="13" fill="#655444"/><rect x="734" y="348" width="8" height="13" fill="#655444"/>
+<path d="M518 349H637V392H518Z" fill="#61412b"/><rect x="509" y="346" width="137" height="8" fill="#e2b981"/>
+<use href="#crate" x="532" y="325"/><use href="#crate" x="563" y="325"/>
+<path class="shine" d="M420 259L341 403H400L479 259Z" fill="#fff" opacity=".13"/>
+</g>
+<path d="M390 405V259H762V405M462 259V405M510 259V405M646 259V405M695 259V405" stroke="#211e1e" stroke-width="6" fill="none"/>
+<g class="glow" style="animation-delay:-4s"><ellipse cx="89" cy="226" rx="46" ry="56" fill="url(#light)"/><rect x="82" y="214" width="14" height="4" fill="#ffefc9"/><ellipse cx="89" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-3s"><ellipse cx="323" cy="226" rx="46" ry="56" fill="url(#light)"/><rect x="316" y="214" width="14" height="4" fill="#ffefc9"/><ellipse cx="323" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-0s"><ellipse cx="395" cy="217" rx="46" ry="56" fill="url(#light)"/><rect x="388" y="205" width="14" height="4" fill="#ffefc9"/><ellipse cx="395" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-1s"><ellipse cx="751" cy="217" rx="46" ry="56" fill="url(#light)"/><rect x="744" y="205" width="14" height="4" fill="#ffefc9"/><ellipse cx="751" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-4s"><ellipse cx="859" cy="224" rx="46" ry="56" fill="url(#light)"/><rect x="852" y="212" width="14" height="4" fill="#ffefc9"/><ellipse cx="859" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-3s"><ellipse cx="433" cy="282" rx="46" ry="56" fill="url(#light)"/><rect x="426" y="270" width="14" height="4" fill="#ffefc9"/><ellipse cx="433" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-3s"><ellipse cx="578" cy="282" rx="46" ry="56" fill="url(#light)"/><rect x="571" y="270" width="14" height="4" fill="#ffefc9"/><ellipse cx="578" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g><g class="glow" style="animation-delay:-3s"><ellipse cx="718" cy="282" rx="46" ry="56" fill="url(#light)"/><rect x="711" y="270" width="14" height="4" fill="#ffefc9"/><ellipse cx="718" cy="420" rx="68" ry="15" fill="url(#light)" opacity=".32"/></g>
+<use href="#plant" x="369" y="395"/><use href="#plant" x="784" y="395"/><use href="#plant" x="932" y="395"/>
+<path d="M154 453L107 488M380 453L359 488M620 453L641 488M846 453L893 488" stroke="#b8b5ab" opacity=".4" stroke-width="3"/>
+<defs>
+<linearGradient id="paintV" x2="0" y2="1"><stop stop-color="#4e4b47"/><stop offset=".055" stop-color="#191a1e"/><stop offset=".25" stop-color="#08090b"/><stop offset=".63" stop-color="#111416"/><stop offset=".68" stop-color="#272829"/><stop offset=".74" stop-color="#121314"/><stop offset="1" stop-color="#060708"/></linearGradient>
+<linearGradient id="vglass" x2=".55" y2="1"><stop stop-color="#736047"/><stop offset=".36" stop-color="#26323c"/><stop offset="1" stop-color="#0b1016"/></linearGradient>
+<linearGradient id="vbeam"><stop stop-color="#fff5c7" stop-opacity=".5"/><stop offset="1" stop-color="#ffe8a5" stop-opacity="0"/></linearGradient>
+<radialGradient id="vlight"><stop stop-color="#fffef6"/><stop offset=".22" stop-color="#fff5cc" stop-opacity=".45"/><stop offset="1" stop-color="#ffdc8a" stop-opacity="0"/></radialGradient>
+<linearGradient id="vrim" x2=".6" y2="1"><stop stop-color="#ffdf9c"/><stop offset=".5" stop-color="#836637"/><stop offset="1" stop-color="#d6b875"/></linearGradient>
+<g id="vtyre"><circle r="17" fill="#0c0c0e" stroke="#282621"/><circle r="14.6" fill="#18191b"/><circle r="11.5" fill="url(#vrim)"/><circle r="8.9" fill="#54452f" stroke="#191714" stroke-width="2.5" stroke-dasharray="2.2 1.8"/><circle r="6.6" fill="#111216" stroke="#a68c51" stroke-width=".7"/><circle r="4.4" fill="#252323" stroke="#b29a66" stroke-width="1" stroke-dasharray="1 3.6"/></g>
+</defs>
+<g class="delivery"><g transform="translate(0 363)">
+<ellipse cx="144" cy="107" rx="146" ry="9" fill="#06090e" opacity=".72"/>
+<path d="M240 94L284 94L292 63L244 52Z" fill="#111"/>
+<path fill="url(#paintV)" stroke="#07080a" d="M3 94L3 49L9 10Q10 3 17 3L178 4Q202 4 213 16L241 50L274 60Q291 65 292 82L291 96Q287 104 264 104H254Q253 77 233 77Q211 77 211 102L69 98Q69 73 49 73Q28 73 28 97L6 96Z"/>
+<path d="M10 12Q11 3 20 4L180 5Q202 5 211 16" fill="none" stroke="#bd9c63" stroke-width="1.1"/>
+<path d="M12 13H175L172 64L9 62Z" fill="#060709" stroke="#242324"/>
+<path d="M168 12L164 88M106 13V64M11 14L8 80" stroke="#000" fill="none"/>
+<path d="M175 15L208 17L234 53L229 71L206 93L173 91Z" fill="#111316" stroke="#030304"/>
+<path d="M179 19L200 20L222 51L178 48Z" fill="url(#vglass)" stroke="#070809" stroke-width="2"/>
+<path d="M205 19L218 21L246 51L228 51Z" fill="url(#vglass)"/>
+<path d="M182 22L198 22L183 40ZM207 20L212 21L234 49L230 49Z" fill="#f4da99" opacity=".23"/>
+<path d="M233 54L248 53L283 64L271 68Z" fill="#2a2928"/>
+<path d="M239 54L272 64M13 65L171 68" stroke="#dabb78" opacity=".43"/>
+<path d="M176 51L180 51L180 92L175 91Z" fill="#232528"/>
+<rect x="181" y="56" width="11" height="2.9" rx="1.4" fill="#060707" stroke="#45403b" stroke-width=".6"/>
+<path d="M218 51L225 45" stroke="#0c0c0d" stroke-width="3"/>
+<rect x="218" y="37" width="9" height="13" rx="3" fill="#141619" stroke="#555353"/>
+<path d="M3 78L29 79M69 80L210 84" stroke="#08090a" stroke-width="7"/>
+<path d="M6 57V76" stroke="#be2223" stroke-width="4"/><path d="M6 63V67" stroke="#ffaf36" stroke-width="4"/>
+<path d="M11 83h5m85 2h5m82 2h5" stroke="#ffe498" stroke-width="2.4" stroke-linecap="round"/>
+<g fill="#ffb43d" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" transform="translate(73 36) skewY(1)"><text font-size="10" textLength="113" lengthAdjust="spacingAndGlyphs">LOGISTIC PEMERINTAH</text><text font-size="11" y="14">SATU MIMPI</text></g>
+<circle cx="149" cy="38" r="14.5" fill="#00643e" stroke="#bd963b"/>
+<image href="/portal-disnaker-logo.png" x="134" y="23" width="30" height="30"/>
+<path d="M276 72L291 75L291 89L278 90Z" fill="#060709" stroke="#34302b"/>
+<path d="M279 77h11m-11 4h11m-11 4h11" stroke="#60584d" stroke-width=".8"/>
+<path d="M258 70L273 73L276 83L265 80Z" fill="#d1cfb5"/>
+<path d="M271 74L384 83L390 115L271 82Z" fill="url(#vbeam)"/>
+<circle cx="270" cy="77" r="19" fill="url(#vlight)"/><ellipse cx="270" cy="77" rx="3" ry="4.6" fill="#fffdeb"/>
+<path d="M278 94L292 91V97L278 101Z" fill="#a91e1f"/>
+<path d="M260 93h6" stroke="#e1c486" stroke-width="2"/>
+<g transform="translate(49 90)"><use class="roll" href="#vtyre"/></g>
+<g transform="translate(233 94)"><use class="roll" href="#vtyre"/></g>
+</g></g>
+</svg>`
 
 export default function LoginPage() {
-  const router = useRouter();
+ const [busy,setBusy]=useState(false)
+ const [run,setRun]=useState(false)
+ const [visible,setVisible]=useState(false)
+ const [error,setError]=useState('')
+ const [status,setStatus]=useState('Akses diterima')
+ useEffect(()=>{
+   if(!run)return
+   document.getElementById('city')?.scrollIntoView({block:'center'})
+   const timers=[
+    setTimeout(()=>setStatus('Membuka pintu gudang…'),650),
+    setTimeout(()=>setStatus('Memasuki pusat logistik…'),2450),
+    setTimeout(()=>window.location.replace('/dashboard'),matchMedia('(prefers-reduced-motion: reduce)').matches?0:4150)
+   ]
+   return ()=>timers.forEach(clearTimeout)
+ },[run])
+ async function submit(event:FormEvent<HTMLFormElement>){
+  event.preventDefault()
+  if(busy)return
+  const data=new FormData(event.currentTarget)
+  setBusy(true);setError('')
+  try{
+    const result=await loginUser(String(data.get('username')).trim(),String(data.get('password')))
+    if(result.success){setRun(true);return}
+    setError(result.message||'Periksa kembali ID dan kata sandi.')
+  }catch{setError('Koneksi gagal. Coba lagi.')}
+  setBusy(false)
+ }
+ return <div className={'nocturne'+(run?' run':'')}>
+ <div className="dust" aria-hidden>{Array.from({length:44},(_,i)=><i key={i} style={{left:(i*37%99)+'%',animationDelay:-(i%15)+'s',animationDuration:(9+i%11)+'s'}}/>)}</div>
+ <a href="/" style={{display:"inline-block",margin:"16px 5vw 0",color:"#efd094"}}>Kembali ke portal warga</a>
+ <main><article><div className="intro"><div className="cap kicker">Pusat Logistik Kota</div><h1>Portal <em>Disnaker</em></h1><p>Kelola persediaan, transaksi, dan distribusi barang kota.</p></div>
+ <div id="city"><div dangerouslySetInnerHTML={{__html:night}}/><div id="gate"><div className="leaf"/><div className="leaf"/></div></div>
+ <div className="row caption">Gedung Disnaker · Satu Mimpi</div></article>
+ <aside><form onSubmit={submit}>
+ <div className="cap">Akses petugas</div><h2>Selamat datang</h2><p>Masuk dengan akun petugas Disnaker.</p>
+ <label htmlFor="user">ID Petugas</label><div className="field"><User/><input id="user" name="username" required autoComplete="username" maxLength={100}/></div>
+ <label htmlFor="pw">Kata sandi</label><div className="field"><Lock/><input id="pw" name="password" required autoComplete="current-password" type={visible?'text':'password'} maxLength={1024}/><button id="eye" type="button" aria-label={visible?'Sembunyikan kata sandi':'Tampilkan kata sandi'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff/>:<Eye/>}</button></div>
+ {error&&<p role="alert" style={{color:'#ffbfae',marginTop:12}}>{error}</p>}
+ <button id="enter" disabled={busy}>{busy?'Memeriksa akses…':'Masuk ke portal'} <ArrowRight/></button>
+ <p className="note"><a href="https://discord.com/users/882646127541903361" target="_blank" rel="noreferrer">Bantuan lewat Discord</a></p>
+ </form></aside></main>
+ <footer>Pemerintah Kota Satu Mimpi <small>Disnaker　V3.0</small></footer><div id="status" role="status">{run?status:''}</div>
+ <style>{`
+.nocturne *{box-sizing:border-box}.nocturne{margin:0;background:#0b111b;color:#faf4e6;font:15px Arial,sans-serif;overflow-x:hidden}.nocturne:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 30% 58%,#374352,transparent 57%),linear-gradient(140deg,#101d30,#090e15 78%);z-index:-2}
+.nocturne header,.nocturne footer,.nocturne main,.nocturne .row,.nocturne button,.nocturne .field{display:flex;align-items:center}.nocturne header,.nocturne footer{justify-content:space-between;margin:0 5vw;padding:21px 0;border-bottom:1px solid #e4cea428}.nocturne header img{width:62px;margin:-6px 10px -6px -6px}.nocturne header strong{font:21px Georgia;display:block;margin-top:4px}
+.nocturne small,.nocturne .cap{font:bold 10px Arial;letter-spacing:2.2px;text-transform:uppercase;color:#e9c790}.nocturne header .cap{font-size:9px}.nocturne button,.nocturne input{font:inherit;color:inherit;background:none;border:0}.nocturne button{cursor:pointer;justify-content:center;gap:9px}.nocturne button:hover{color:#ffda92}.nocturne button:focus-visible{outline:2px solid #edce92}.nocturne button svg,.nocturne .field svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nocturne #play{border:1px solid #efd7a452;border-radius:30px;padding:12px 19px;font-size:13px}.nocturne #play svg{color:#f0cc84}
+.nocturne main{width:91%;margin:auto;min-height:calc(100svh - 62px);justify-content:space-between;gap:4vw;padding:32px 0}
+.nocturne article{width:60%;position:relative;text-align:center;min-width:0}.nocturne h1,.nocturne h2,.nocturne p{margin:0}.nocturne h1{font:normal clamp(50px,6vw,110px)/1.1 Georgia;letter-spacing:-.052em;margin:16px 0 12px}.nocturne em{color:#f4d6a0;font-weight:400}.nocturne p{color:#bac3ce;line-height:1.65;font-size:14px}.nocturne .kicker{display:flex;align-items:center;justify-content:center;gap:17px}.nocturne .kicker:after,.nocturne .kicker:before{content:"";height:1px;width:52px;background:#ccab6f88}
+.nocturne #city{position:relative;width:100%;aspect-ratio:1000/510;transform-origin:21% 65%;margin-top:6px}
+.nocturne #city>svg{width:100%;display:block;overflow:visible}
+.nocturne #gate{position:absolute;left:9%;top:50.98%;width:24%;height:28.43%;perspective:430px;transform-style:preserve-3d}
+.nocturne .leaf{width:50%;height:100%;position:absolute;transform-origin:left;background:repeating-linear-gradient(90deg,transparent 0 8%,#0007 8.4% 9%,#fff1 9.5% 10%),linear-gradient(#171d24,#404348 60%,#252327);border:2px solid #151617;box-shadow:inset 0 0 0 1px #d5ad6566;transition:transform 1.55s cubic-bezier(.64,0,.21,1) .5s}
+.nocturne .leaf+div{right:0;transform-origin:right}.nocturne .leaf:after{content:"";position:absolute;right:6%;top:39%;height:27%;width:4%;background:linear-gradient(#987045,#ffe6ab,#96713f);box-shadow:1px 1px 4px black}.nocturne .leaf+div:after{left:6%}
+.nocturne:not(.run) .leaf{transition:none}.nocturne.run .leaf{transform:rotateY(-108deg)}.nocturne.run .leaf+div{transform:rotateY(108deg)}
+.nocturne #inside{opacity:.15;transition:opacity 1.2s .65s}.nocturne.run #inside{opacity:1}
+.nocturne.run #lift{animation:loginDrive 2.5s .9s ease-in-out both}@keyframes loginDrive{from{transform:translateX(-75px)}to{transform:translateX(57px)}}
+.nocturne .glow{animation:breathe 4s ease-in-out infinite alternate}.nocturne .glow:nth-child(odd){animation-delay:-2s}@keyframes breathe{from{opacity:.55}to{opacity:1}}
+.nocturne #stars circle{animation:breathe 2s infinite alternate}.nocturne .dust{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.nocturne .dust i{position:absolute;bottom:0;width:2px;height:2px;background:#ffe6ac;box-shadow:0 0 7px #ffbf59;animation:float 12s linear infinite}@keyframes float{0%{opacity:0}30%{opacity:.8}100%{transform:translate(54px,-95vh);opacity:0}}
+.nocturne .shine{animation:sweep 8s infinite}@keyframes sweep{0%,20%{transform:translateX(-320px)}75%,100%{transform:translateX(500px)}}
+.nocturne .caption{font-size:12px;letter-spacing:1px;color:#dad1bf;gap:10px;justify-content:center}.nocturne .caption:before{content:"";width:6px;height:6px;background:#ffd48a;box-shadow:0 0 10px #ffba44;border-radius:50%;animation:breathe 1s infinite alternate}
+.nocturne aside{width:clamp(355px,32vw,470px);flex:none;background:linear-gradient(145deg,#26313df5,#121a24f5 66%);border:1px solid #e7d0a52e;padding:clamp(27px,3vw,55px);border-radius:22px;box-shadow:0 30px 80px #0003;position:relative;overflow:hidden}.nocturne aside:before{content:"";position:absolute;top:0;left:15%;width:70%;height:1px;background:linear-gradient(90deg,transparent,#ffe2a6,transparent)}
+.nocturne h2{font:normal 36px Georgia;letter-spacing:-1px;margin:14px 0 8px}.nocturne label{display:block;font-size:13px;margin:25px 0 10px}.nocturne .field{border:1px solid #ffffff26;background:#080e166b;border-radius:9px;height:51px;padding:0 15px;gap:12px;color:#cfb78e}.nocturne .field:focus-within{border-color:#e2c895}.nocturne input{min-width:0;width:100%;font-size:15px;outline:none;color:#eee}.nocturne #eye{padding:7px;color:#c5c9d2}
+.nocturne #enter,.nocturne #again{background:linear-gradient(110deg,#c79c59,#ffe4af,#d8af6b,#ffe3aa);background-size:220%;animation:gold 6s infinite alternate;color:#211809;width:100%;height:53px;border-radius:9px;font-weight:bold;margin:28px 0 18px;transition:transform .25s}.nocturne #enter:hover,.nocturne #again:hover{transform:translateY(-3px)}@keyframes gold{to{background-position:100%}}
+.nocturne aside .note{font-size:12px;text-align:center;color:#b9c0ca}.nocturne footer{font-size:12px;color:#a9b3c2;border-top:1px solid #ffffff1a;border-bottom:none}.nocturne footer small{letter-spacing:1px}
+.nocturne.run #city{animation:zoom 4.3s cubic-bezier(.68,0,.28,1) forwards;z-index:5}
+@keyframes zoom{0%{transform:none}38%{transform:translate(15%,0) scale(1.13)}78%{opacity:1}100%{transform:translate(68%,-20%) scale(6);opacity:0}}
+.nocturne aside,.nocturne header,.nocturne .intro,.nocturne .caption,.nocturne footer{transition:opacity .5s,transform .6s}
+.nocturne.run :is(aside,header,.intro,.caption,footer){opacity:0;transform:translateY(-20px);pointer-events:none}
+.nocturne.run{overflow:hidden}
+.nocturne #end{position:fixed;inset:0;background:#0d141f;z-index:8;display:grid;place-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .65s}
+.nocturne #end img{width:110px;margin:auto}.nocturne #end.show{visibility:visible;opacity:1}
+.nocturne #status{position:fixed;bottom:7vh;left:50%;transform:translateX(-50%);z-index:7;display:none;width:min(310px,80%);text-align:center;color:white;text-shadow:0 1px 5px black}.nocturne.run #status{display:block}.nocturne #status:after{content:"";display:block;background:#ffd58c;height:2px;margin-top:16px;animation:fill 4.2s linear;transform-origin:left}@keyframes fill{from{transform:scaleX(0)}}
+@media(max-width:900px){.nocturne main{flex-direction:column;gap:26px}.nocturne article{width:min(100%,620px)}.nocturne aside{width:min(100%,460px)}.nocturne h1{font-size:clamp(39px,10vw,68px)}.nocturne header strong{font-size:16px}.nocturne header .cap{font-size:8px;letter-spacing:1px}.nocturne header img{width:48px;margin-right:4px}.nocturne #play{font-size:12px;padding:9px;gap:5px}.nocturne header{padding:15px 0}.nocturne .intro p{font-size:12px}.nocturne .caption{font-size:10px}.nocturne .kicker{font-size:9px}.nocturne.run #city{animation-name:mobile}@keyframes mobile{0%{transform:none}40%{transform:translate(29%,0) scale(1.4)}80%{opacity:1}100%{transform:translate(29%,0) scale(6);opacity:0}}}
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [isOpening, setIsOpening] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+.nocturne #dash{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#101f31}
+.nocturne #dash:not([hidden]){animation:arrive .45s ease-out}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+@media(min-width:901px){.nocturne article{width:63%}.nocturne main{gap:2.5vw}.nocturne aside{width:31vw}.nocturne #city{margin-top:0}.nocturne h1{font-size:min(6.65vw,12vh)}}
+@media(prefers-reduced-motion:reduce){.nocturne *{animation:none!important;transition:none!important}}
 
-  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isLoading || isOpening) return;
-
-    setIsLoading(true);
-    setErrorMsg("");
-
-    try {
-      const res = await loginUser(username.trim(), password);
-
-      if (res?.success === true) {
-        setIsLoading(false);
-        setIsOpening(true);
-        window.setTimeout(() => {
-          router.replace("/dashboard");
-        }, 2700);
-        return;
-      }
-
-      setErrorMsg(res?.message || "ID Petugas atau kata sandi tidak sesuai.");
-    } catch (error) {
-      console.error("Login error:", error);
-      setErrorMsg("Tidak dapat menghubungi server. Silakan coba kembali.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const enteringClass = isOpening ? "is-open is-entering" : "";
-
-  return (
-    <div className={`app warehouse-login ${enteringClass}`}>
-      <div className="particle-layer" aria-hidden="true">
-        {PARTICLES.map((particle) => (
-          <i
-            key={particle.id}
-            className="particle"
-            style={{
-              left: particle.left,
-              animationDuration: particle.duration,
-              animationDelay: particle.delay,
-              "--drift": particle.drift,
-            } as React.CSSProperties}
-          />
-        ))}
-      </div>
-      <div className="vignette" aria-hidden="true" />
-
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-mark">
-            <img src="/portal-disnaker-logo.png" alt="Logo Portal Disnaker" />
-          </div>
-          <div className="brand-copy">
-            <strong>PEMERINTAH KOTA</strong>
-            <span>LAYANAN LOGISTIK TERPADU</span>
-          </div>
-        </div>
-        <div className="top-meta">
-          <span className="live-dot" />
-          <span>Sistem akses aktif</span>
-        </div>
-      </header>
-      <div className="top-divider" />
-
-      <main className="main">
-        <section className="intro">
-          <div className="eyebrow">Pusat Logistik Kota</div>
-          <h1 className="portal-title">
-            Portal <em>Disnaker</em>
-          </h1>
-          <p className="subtitle">
-            Kelola persediaan, transaksi, dan distribusi barang kota.
-          </p>
-        </section>
-
-        <div className="entry-layout">
-          <div className="stage-wrap">
-            <div className="side-label left">Akses terbatas · Area logistik</div>
-            <div className="side-label right">Authorized personnel only</div>
-
-            <div className="stage" aria-label="Animasi pintu gudang logistik">
-              <div className="ambient-halo" />
-              <div className="building">
-                <div className="roof-line" />
-                <i className="corner-bolt" />
-                <i className="corner-bolt right" />
-
-                <div className="building-sign">
-                  <img src="/portal-disnaker-logo.png" alt="" />
-                  <div>
-                    <strong>PORTAL DISNAKER</strong>
-                    <small>PEMERINTAH SATU MIMPI</small>
-                  </div>
-                </div>
-
-                <div className="facade-grid" />
-                <div className="entrance-frame">
-                  <div className="interior">
-                    <div className="interior-ceiling" />
-                    <div className="ceiling-beam" />
-                    <i className="lamp l1" />
-                    <i className="lamp l2" />
-                    <i className="lamp l3" />
-                    <div className="back-wall" />
-                    <div className="warehouse-sign">PUSAT DISTRIBUSI LOGISTIK</div>
-                    <div className="shelf left" />
-                    <div className="shelf right" />
-                    <div className="box-stack left">
-                      <i className="crate c1" />
-                      <i className="crate c2" />
-                      <i className="crate c3" />
-                    </div>
-                    <div className="box-stack right">
-                      <i className="crate c1" />
-                      <i className="crate c2" />
-                      <i className="crate c3" />
-                    </div>
-                    <div className="forklift">
-                      <i className="roof" />
-                      <i className="post" />
-                      <i className="body" />
-                      <i className="wheel w1" />
-                      <i className="wheel w2" />
-                      <i className="fork" />
-                    </div>
-                    <div className="floor" />
-                    <div className="floor-glow" />
-                    <div className="light-beam" />
-                  </div>
-
-                  <div className="door-leaf left">
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <div className="door-badge">
-                      <img src="/portal-disnaker-logo.png" alt="" />
-                    </div>
-                    <div className="door-label">PORTAL DISNAKER</div>
-                    <i className="door-handle" />
-                    <div className="warning-stripe" />
-                  </div>
-
-                  <div className="door-leaf right">
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <i className="door-rib" />
-                    <div className="door-badge">
-                      <img src="/portal-disnaker-logo.png" alt="" />
-                    </div>
-                    <div className="door-label">AKSES TERBATAS</div>
-                    <i className="door-handle" />
-                    <div className="warning-stripe" />
-                  </div>
-
-                  <i className="hinge h1" />
-                  <i className="hinge h2" />
-                  <div className="stage-caption">
-                    {isOpening
-                      ? "Otorisasi diterima · Membuka akses gudang"
-                      : "Pintu tertutup · Menunggu otorisasi akses"}
-                  </div>
-                </div>
-                <i className="floor-shadow" />
-              </div>
-            </div>
-          </div>
-
-          <section className="login-panel" aria-label="Form login Portal Disnaker">
-            {!isOpening ? (
-              <>
-                <div className="login-panel-head">
-                  <div className="login-icon">
-                    <Landmark size={22} />
-                  </div>
-                  <div>
-                    <p className="login-eyebrow">Akses petugas</p>
-                      <h2>Selamat datang</h2>
-                  </div>
-                </div>
-
-                <div className="security-notice">
-                  <ShieldAlert size={17} />
-                  <p>
-                    Sistem terbatas. Akses dimonitor ketat oleh Administrator.
-                    Gunakan akun petugas yang telah terdaftar.
-                  </p>
-                </div>
-
-                <form onSubmit={handleLogin} className="login-form">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="username">
-                      ID Petugas
-                    </label>
-                    <div className="field-control">
-                      <User aria-hidden="true" />
-                      <input
-                        id="username"
-                        className="login-input"
-                        type="text"
-                        required
-                        autoComplete="username"
-                        value={username}
-                        onChange={(event) => setUsername(event.target.value)}
-                        placeholder="ID Petugas (cth: menteri)"
-                        disabled={isLoading}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="password">
-                      Kata Sandi
-                    </label>
-                    <div className="field-control">
-                      <Lock aria-hidden="true" />
-                      <input
-                        id="password"
-                        className="login-input"
-                        type="password"
-                        required
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="Masukkan kata sandi"
-                        disabled={isLoading}
-                      />
-                    </div>
-                  </div>
-
-                  {errorMsg && (
-                    <div className="login-error" role="alert">
-                      <AlertCircle size={15} />
-                      <span>{errorMsg}</span>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={isLoading || isOpening}
-                    className="login-submit"
-                  >
-                    {isLoading ? (
-                      <>
-                        <span className="login-spinner" />
-                        Memverifikasi akses...
-                      </>
-                    ) : (
-                      <>
-                        <LogIn size={17} />
-                        Otorisasi Akses
-                        <ArrowRight size={16} />
-                      </>
-                    )}
-                  </button>
-                </form>
-
-                <div className="login-panel-foot">
-                  <span>
-                    <i /> Server terhubung
-                  </span>
-                  <span>Secure access · v2.0</span>
-                </div>
-              </>
-            ) : (
-              <div className="access-progress" role="status" aria-live="polite">
-                <div className="access-check">
-                  <CheckCircle2 size={29} />
-                </div>
-                <h2>Otorisasi Berhasil</h2>
-                <p>Identitas terverifikasi. Membuka gerbang menuju dashboard.</p>
-                <div className="access-meter">
-                  <span />
-                </div>
-                <div className="access-caption">Menyiapkan ruang kerja...</div>
-              </div>
-            )}
-
-            {!isOpening && (
-              <a
-                className="login-support"
-                href="https://discord.com/users/882646127541903361"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Hubungi administrator melalui Discord"
-              >
-                <span className="login-support-icon" aria-hidden="true">
-                  <MessageCircle size={19} />
-                </span>
-                <span className="login-support-copy">
-                  <strong>Butuh bantuan?</strong>
-                  <small>Kesulitan masuk? Hubungi administrator melalui Discord.</small>
-                </span>
-                <span className="login-support-action">
-                  Hubungi <ExternalLink size={14} />
-                </span>
-              </a>
-            )}
-          </section>
-        </div>
-      </main>
-
-      <footer className="footer">
-        <span>
-          <strong>GUDANG LOGISTIK</strong> · SISTEM MANAJEMEN TERPADU
-        </span>
-        <span className="footer-right">
-          <i className="footer-mark" /> Satu mimpi, satu pelayanan
-        </span>
-      </footer>
-      <div className="scanline" aria-hidden="true" />
-
-      <style jsx global>{`
-:root{
-    --deep:#062e2c; --deep2:#073f3b; --teal:#0c665d; --teal2:#0fa38d;
-    --mint:#31d2b5; --gold:#ffb900; --gold2:#ffd34d; --ink:#061d1c;
-    --white:#eafff9; --muted:#9bc7bd; --door-speed:1.65s;
-  }
-  *{box-sizing:border-box}
-
-  .app{position:relative;min-height:100vh;isolation:isolate;overflow:hidden;background:
-    radial-gradient(ellipse at 50% 38%,rgba(22,163,141,.23),transparent 48%),
-    radial-gradient(ellipse at 50% 100%,rgba(255,185,0,.10),transparent 38%),
-    linear-gradient(145deg,#062e2c 0%,#041f1e 52%,#031514 100%)}
-  .app::before{content:"";position:absolute;inset:0;z-index:-2;opacity:.24;background-image:linear-gradient(rgba(131,237,216,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(131,237,216,.08) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
-  .app::after{content:"";position:absolute;inset:-50%;z-index:-1;pointer-events:none;background:conic-gradient(from 120deg at 50% 45%,transparent 0 27%,rgba(28,218,186,.055) 29%,transparent 31% 63%,rgba(255,185,0,.035) 65%,transparent 68%);animation:slowTurn 42s linear infinite}
-  @keyframes slowTurn{to{transform:rotate(360deg)}}
-  .topbar{width:min(1440px,calc(100% - 64px));margin:auto;padding:26px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:10}
-  .brand{display:flex;align-items:center;gap:13px;min-width:0}
-  .brand-mark{width:49px;height:49px;border-radius:15px;background:linear-gradient(145deg,rgba(18,163,141,.25),rgba(5,54,50,.8));border:1px solid rgba(72,229,199,.3);display:grid;place-items:center;box-shadow:0 7px 30px #001b19aa,inset 0 1px 0 #a3fff044;overflow:hidden}
-  .brand-mark img{width:45px;height:45px;object-fit:contain;filter:drop-shadow(0 3px 5px #001a19aa)}
-  .brand-copy{line-height:1.15}.brand-copy strong{display:block;letter-spacing:.13em;font-size:12px;font-weight:850}.brand-copy span{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:5px}
-  .top-meta{display:flex;align-items:center;gap:10px;color:#b2d8cf;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
-  .live-dot{width:7px;height:7px;border-radius:50%;background:#39e9a9;box-shadow:0 0 0 5px #39e9a91c,0 0 15px #39e9a9;animation:pulse 1.8s infinite}
-  @keyframes pulse{50%{box-shadow:0 0 0 9px #39e9a900,0 0 22px #39e9a9}}
-  .top-divider{height:1px;width:min(1440px,calc(100% - 64px));margin:18px auto 0;background:linear-gradient(90deg,transparent,#2b8b7e66 15%,#2b8b7e66 85%,transparent)}
-  .main{width:min(1440px,calc(100% - 64px));margin:auto;position:relative;z-index:2;padding:37px 0 34px}
-  .intro{text-align:center;margin:0 auto 23px;max-width:720px}
-  .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold2);font-weight:800;font-size:10px;letter-spacing:.32em;text-transform:uppercase}
-  .eyebrow::before,.eyebrow::after{content:"";width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
-  .eyebrow::after{transform:scaleX(-1)}
-  h1{font-size:clamp(29px,4.6vw,58px);line-height:1.02;letter-spacing:-.045em;margin:13px 0 9px;font-weight:900;text-transform:uppercase;text-shadow:0 8px 34px #001a18}
-  h1 span{color:var(--gold);text-shadow:0 0 35px #ffba0033}
-  .subtitle{margin:0;color:#9dcac0;font-size:13px;letter-spacing:.04em}
-  .stage-wrap{position:relative;max-width:1120px;margin:0 auto}
-  .stage{position:relative;width:100%;aspect-ratio:16/8.2;min-height:360px;max-height:600px;perspective:1500px;isolation:isolate;filter:drop-shadow(0 35px 45px #0009)}
-  .ambient-halo{position:absolute;left:13%;right:13%;top:17%;height:66%;border-radius:50%;background:radial-gradient(ellipse,rgba(22,212,178,.23),rgba(22,212,178,.04) 47%,transparent 72%);filter:blur(30px);transition:opacity 1s;opacity:.55}
-  .building{position:absolute;inset:7% 3% 10%;background:linear-gradient(180deg,#126e63 0%,#0a534d 15%,#073e3a 100%);border:1px solid #4bd5ba55;border-radius:10px 10px 3px 3px;box-shadow:inset 0 2px 0 #c0fff222,0 18px 65px #001d1caa;overflow:visible}
-  .building::before{content:"";position:absolute;inset:-13px -12px auto;height:22px;background:linear-gradient(180deg,#20a590,#0c6259);clip-path:polygon(1% 100%,5% 0,95% 0,99% 100%);border-bottom:2px solid #ffbd19;filter:drop-shadow(0 7px 4px #001c1a)}
-  .roof-line{position:absolute;left:3%;right:3%;top:18px;height:2px;background:linear-gradient(90deg,transparent,#ffcf46aa,transparent)}
-  .corner-bolt{position:absolute;width:7px;height:7px;border-radius:50%;background:#8ce6d3;box-shadow:0 0 0 3px #062e2c55;top:21px;left:18px;z-index:3}.corner-bolt.right{left:auto;right:18px}
-  .building-sign{position:absolute;top:5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 15px;border:1px solid #e3b43c55;border-radius:7px;background:linear-gradient(180deg,#0b4c47,#07332f);box-shadow:0 8px 20px #001a18aa;white-space:nowrap;z-index:4}
-  .building-sign img{width:30px;height:30px;object-fit:contain}
-  .building-sign strong{font-size:clamp(8px,1vw,12px);letter-spacing:.2em;color:#ffcc3f}
-  .building-sign small{display:block;font-size:7px;letter-spacing:.19em;color:#a9d8cd;margin-top:3px}
-  .facade-grid{position:absolute;inset:22% 2% 0;opacity:.2;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 9.5%,#6bd7c3 9.6% 9.75%,transparent 9.85% 19.2%)}
-  .entrance-frame{position:absolute;left:17%;right:17%;top:22%;bottom:0;background:#031c1a;border:9px solid #0a3431;border-bottom:0;box-shadow:0 0 0 2px #27a38f66,0 0 45px #001b1b,inset 0 0 0 2px #1aa18a66;overflow:hidden;transform-style:preserve-3d}
-  .entrance-frame::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;border:1px solid #b4fff322;box-shadow:inset 0 0 35px #000b}
-  .interior{position:absolute;inset:0;background:linear-gradient(180deg,#0a3733 0%,#0b5149 30%,#092e2b 100%);overflow:hidden;opacity:.25;transition:opacity 1.3s ease}
-  .is-open .interior{opacity:1}
-  .interior-ceiling{position:absolute;inset:0 0 auto;height:20%;background:linear-gradient(180deg,#0a2826,#0d4a43);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);border-bottom:1px solid #6ed8c466}
-  .ceiling-beam{position:absolute;top:11%;left:13%;right:13%;height:3px;background:#1d8a7a;box-shadow:0 0 16px #3be5c8}
-  .lamp{position:absolute;top:13%;width:7%;height:5px;border-radius:50%;background:#fff3c1;box-shadow:0 0 8px 3px #ffdb78,0 0 24px 8px #ffb90099;opacity:0;transition:opacity .8s}
-  .is-open .lamp{opacity:1;transition-delay:.6s}
-  .lamp.l1{left:20%}.lamp.l2{left:47%;width:8%}.lamp.l3{right:20%}
-  .back-wall{position:absolute;inset:18% 10% 0;background:linear-gradient(90deg,#0d6258,#13776a 48%,#0a514a);clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
-  .back-wall::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24%,#65d8c21a 24.2% 24.5%,transparent 24.7% 49%)}
-  .warehouse-sign{position:absolute;z-index:2;top:25%;left:50%;transform:translateX(-50%);font-size:clamp(8px,1.1vw,13px);font-weight:900;letter-spacing:.24em;color:#ffce47;text-shadow:0 2px 8px #042c28;padding:6px 11px;border:1px solid #efbe3d66;background:#073f3bd9;white-space:nowrap}
-  .shelf{position:absolute;z-index:3;top:39%;bottom:13%;width:22%;border:5px solid #b47b27;background:repeating-linear-gradient(180deg,transparent 0 31%,#b47b27 31.5% 34%,transparent 34.5% 64%);box-shadow:0 0 0 1px #2c1e0b,7px 9px 15px #001b19;transform:translateY(16px);opacity:0;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),opacity .8s}
-  .is-open .shelf{transform:translateY(0);opacity:1;transition-delay:.7s}
-  .shelf.left{left:5%}.shelf.right{right:5%}
-  .box-stack{position:absolute;z-index:4;bottom:13%;width:19%;height:29%;opacity:0;transform:translateY(20px);transition:all 1s ease .9s}
-  .is-open .box-stack{opacity:1;transform:translateY(0)}
-  .box-stack.left{left:28%}.box-stack.right{right:28%;width:15%;height:22%}
-  .crate{position:absolute;bottom:0;width:48%;height:48%;background:linear-gradient(135deg,#d99b2b,#80501d);border:2px solid #f4c35a;box-shadow:inset 0 0 0 4px #6e471d55,5px 7px 12px #001a18}
-  .crate::before{content:"";position:absolute;left:12%;right:12%;top:12%;height:2px;background:#ffe18d88;box-shadow:0 12px #6d401d66,0 24px #ffe18d55}
-  .crate.c1{left:0;height:48%}.crate.c2{right:0;height:59%;background:linear-gradient(135deg,#c48122,#71441a)}.crate.c3{left:25%;bottom:50%;height:48%;width:50%;background:linear-gradient(135deg,#efb747,#99611e)}
-  .right .crate{height:55%}.right .crate.c2{height:45%}.right .crate.c3{bottom:57%}
-  .forklift{position:absolute;z-index:5;left:47%;bottom:12%;width:11%;height:34%;opacity:0;transform:translateY(24px);transition:all 1.2s ease 1s}
-  .is-open .forklift{opacity:1;transform:translateY(0)}
-  .forklift .body{position:absolute;bottom:12%;left:10%;width:70%;height:35%;border-radius:8px 15px 3px 3px;background:linear-gradient(140deg,#ffca37,#bd790b);border:2px solid #ffe08a;box-shadow:inset 0 -8px #6c420b55}
-  .forklift .roof{position:absolute;left:20%;top:17%;width:58%;height:4px;background:#f8c64c;box-shadow:0 0 0 2px #815312}
-  .forklift .post{position:absolute;top:18%;bottom:42%;width:5px;background:#f4bd3e;left:21%;box-shadow:33px 0 #f4bd3e}
-  .forklift .wheel{position:absolute;bottom:0;width:22%;aspect-ratio:1;border-radius:50%;background:#102b28;border:4px solid #526c60;box-shadow:inset 0 0 0 3px #071a19}.forklift .wheel.w1{left:12%}.forklift .wheel.w2{right:7%}
-  .forklift .fork{position:absolute;right:-45%;bottom:17%;width:52%;height:4px;background:#e1b94d;box-shadow:0 8px #d3a737}
-  .floor{position:absolute;z-index:2;left:0;right:0;bottom:0;height:23%;background:linear-gradient(180deg,#1d7165,#092f2c);clip-path:polygon(0 10%,100% 10%,100% 100%,0 100%)}
-  .floor::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 17%,#9cebd91b 17.1% 17.3%,transparent 17.4% 34%);transform:perspective(150px) rotateX(35deg);transform-origin:top}
-  .floor-glow{position:absolute;z-index:3;left:30%;right:30%;bottom:-4%;height:35%;background:radial-gradient(ellipse,#ffc43c66,transparent 70%);filter:blur(9px);opacity:0;transition:opacity 1s .6s}
-  .is-open .floor-glow{opacity:1}
-  .light-beam{position:absolute;z-index:4;left:22%;right:22%;top:10%;height:90%;background:linear-gradient(180deg,#ffe39b35,transparent 80%);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(13px);opacity:0;transition:opacity 1.1s .45s;pointer-events:none}
-  .is-open .light-beam{opacity:1}
-  .door-leaf{position:absolute;z-index:6;top:0;bottom:0;width:50%;transform-style:preserve-3d;transition:transform var(--door-speed) cubic-bezier(.76,0,.2,1),filter var(--door-speed);backface-visibility:visible;will-change:transform;overflow:hidden;background:linear-gradient(135deg,#14786d 0%,#0a4b45 38%,#073833 100%);box-shadow:inset 0 0 0 2px #48c5ad55,inset 0 0 30px #001b19aa,0 12px 30px #001411aa}
-  .door-leaf.left{left:0;transform-origin:left center;border-right:3px solid #e4b341}
-  .door-leaf.right{right:0;transform-origin:right center;border-left:3px solid #e4b341}
-  .is-open .door-leaf.left{transform:rotateY(-103deg);filter:brightness(.72)}
-  .is-open .door-leaf.right{transform:rotateY(103deg);filter:brightness(.72)}
-  .door-leaf::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 8.8%,#8be1cf12 9%,#001f1c55 9.25%,transparent 9.6% 10%);border:1px solid #a7ffeb22}
-  .door-leaf::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff0a,transparent 35%,#001a1955 100%)}
-  .door-rib{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#6bd2bc55,#031b19aa,#6bd2bc33);opacity:.65}
-  .left .door-rib:nth-child(1){left:14%}.left .door-rib:nth-child(2){left:30%}.left .door-rib:nth-child(3){left:46%}.left .door-rib:nth-child(4){left:62%}.left .door-rib:nth-child(5){left:78%}
-  .right .door-rib:nth-child(1){right:14%}.right .door-rib:nth-child(2){right:30%}.right .door-rib:nth-child(3){right:46%}.right .door-rib:nth-child(4){right:62%}.right .door-rib:nth-child(5){right:78%}
-  .door-badge{position:absolute;top:34%;width:90px;height:90px;left:50%;transform:translateX(-50%);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#117669,#063a35 70%);border:2px solid #dca936;box-shadow:0 0 0 5px #062f2b,0 0 0 7px #e2b13d66,0 8px 25px #001b19aa;backface-visibility:hidden}
-  .door-badge img{width:83px;height:83px;object-fit:contain;filter:drop-shadow(0 2px 4px #001b19aa)}
-  .door-label{position:absolute;top:calc(34% + 108px);width:100%;left:0;text-align:center;font-size:9px;font-weight:900;letter-spacing:.22em;color:#eec34b;text-shadow:0 2px 5px #00201d}
-  .door-handle{position:absolute;top:53%;width:6px;height:52px;border-radius:9px;background:linear-gradient(90deg,#644b1d,#ffd35c,#8a601b);box-shadow:0 0 0 2px #062e2c,0 4px 8px #001a18}
-  .left .door-handle{right:8%}.right .door-handle{left:8%}
-  .warning-stripe{position:absolute;bottom:0;left:0;right:0;height:13%;background:repeating-linear-gradient(135deg,#ffbd19 0 13px,#172b27 13px 26px);border-top:3px solid #ffcf47;opacity:.95}
-  .hinge{position:absolute;z-index:7;top:7%;bottom:7%;width:8px;background:linear-gradient(90deg,#061e1c,#4a9988,#06201d);box-shadow:0 0 7px #001a19;pointer-events:none}.hinge.h1{left:0}.hinge.h2{right:0}
-  .stage-caption{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.22em;color:#a5d3c8;text-transform:uppercase;white-space:nowrap;z-index:9;text-shadow:0 2px 6px #001a18}
-  .side-label{position:absolute;top:45%;font-size:9px;letter-spacing:.25em;color:#8abdb1;writing-mode:vertical-rl;text-transform:uppercase;opacity:.65}.side-label.left{left:-1.5%;transform:rotate(180deg)}.side-label.right{right:-1.5%}
-  .floor-shadow{position:absolute;bottom:3%;left:18%;right:18%;height:17%;background:radial-gradient(ellipse,#000b 0%,transparent 70%);filter:blur(12px);z-index:-1}
-  .control-panel{max-width:840px;margin:20px auto 0;padding:15px 18px 14px;border:1px solid #36b39e55;border-radius:13px;background:linear-gradient(135deg,#0a4943cc,#062e2bd9);box-shadow:0 15px 40px #001b19aa,inset 0 1px #a5ffe51a;backdrop-filter:blur(12px)}
-  .panel-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:13px}
-  .panel-heading{font-size:10px;font-weight:900;letter-spacing:.2em;color:#c5e9df;text-transform:uppercase;display:flex;align-items:center;gap:9px}
-  .panel-heading svg{width:15px;height:15px;color:var(--gold)}
-  .status{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a9d2c8}
-  .status-dot{width:7px;height:7px;border-radius:50%;background:#ffbd35;box-shadow:0 0 12px #ffbd35;transition:all .3s}
-  .is-open ~ .nothing{display:none}
-  .status.open .status-dot{background:#39e9a9;box-shadow:0 0 12px #39e9a9}
-  .controls{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
-  .btn{border:1px solid #4bbda8;color:#e6fff8;background:#0d665c;padding:11px 17px;border-radius:8px;font-weight:800;font-size:10px;letter-spacing:.13em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;min-height:41px}
-  .btn svg{width:15px;height:15px;flex:none}
-  .btn:hover{transform:translateY(-2px);background:#117e70;border-color:#8df0d9;box-shadow:0 8px 20px #001d1a88}
-  .btn:active{transform:translateY(0) scale(.98)}
-  .btn.primary{color:#19332c;background:linear-gradient(135deg,#ffd54a,#f7a900);border-color:#ffe17c;box-shadow:0 5px 20px #ffb90030}
-  .btn.primary:hover{background:linear-gradient(135deg,#ffe27a,#ffc329);box-shadow:0 9px 26px #ffb90048}
-  .btn.ghost{background:#062f2b;border-color:#286e64;color:#b9ddd3}
-  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
-  .panel-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:13px;padding-top:12px;border-top:1px solid #4bb39d2c}
-  .meter-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:130px}
-  .meter-label{font-size:9px;color:#8ebdb2;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap}
-  .meter{height:4px;background:#173f39;border-radius:20px;overflow:hidden;flex:1;max-width:180px}
-  .meter-fill{height:100%;width:0;background:linear-gradient(90deg,#0fa38d,#ffca31);border-radius:20px;transition:width .15s linear}
-  .meter-value{font-size:10px;color:#ffcf46;font-variant-numeric:tabular-nums;min-width:30px}
-  .settings{display:flex;align-items:center;gap:15px}
-  .setting{display:flex;align-items:center;gap:7px;color:#9bc9be;font-size:9px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-  .switch{position:relative;width:28px;height:15px;border-radius:20px;background:#28534b;border:1px solid #4c8c7e;cursor:pointer;transition:background .2s;padding:0}
-  .switch::after{content:"";position:absolute;width:9px;height:9px;left:2px;top:2px;border-radius:50%;background:#b6d7ce;transition:transform .2s,background .2s}
-  .switch[aria-checked="true"]{background:#0c9f87}.switch[aria-checked="true"]::after{transform:translateX(13px);background:#fff2be}
-  .speed-control{display:flex;align-items:center;gap:7px;color:#9bc9be;font-size:9px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-  input[type=range]{width:70px;accent-color:#ffc52c;cursor:pointer}
-  .footer{width:min(1440px,calc(100% - 64px));margin:0 auto;padding:0 0 24px;display:flex;align-items:center;justify-content:space-between;color:#5e9c90;font-size:9px;letter-spacing:.16em;text-transform:uppercase;position:relative;z-index:3}
-  .footer strong{color:#83baad;font-weight:800}
-  .footer-right{display:flex;align-items:center;gap:10px}.footer-mark{width:4px;height:4px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
-  .scanline{position:absolute;inset:0;pointer-events:none;z-index:10;opacity:.12;background:repeating-linear-gradient(180deg,transparent 0 3px,#b4fff9 4px,transparent 5px);mix-blend-mode:soft-light}
-  .particle-layer{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-  .particle{position:absolute;bottom:-20px;width:3px;height:3px;border-radius:50%;background:#70f4d6;box-shadow:0 0 9px 2px #28cdb0;opacity:0;animation:floatUp linear infinite}
-  @keyframes floatUp{0%{transform:translate3d(0,0,0) scale(.4);opacity:0}12%{opacity:.75}85%{opacity:.35}100%{transform:translate3d(var(--drift),-105vh,0) scale(1.2);opacity:0}}
-  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;padding:11px 17px;background:#052e2acb;border:1px solid #45c7ad66;border-radius:9px;color:#d9fff4;font-size:11px;letter-spacing:.04em;box-shadow:0 12px 35px #001b19aa;backdrop-filter:blur(12px);transition:all .35s}
-  .toast.show{transform:translate(-50%,0);opacity:1}
-  .vignette{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#00110f9c 100%)}
-  .reduced-motion *, .reduced-motion *::before,.reduced-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  @media(max-width:800px){.topbar,.top-divider,.main,.footer{width:calc(100% - 34px)}.topbar{padding-top:18px}.main{padding-top:30px}.stage{min-height:310px;aspect-ratio:1.36}.building{inset:8% 1% 10%}.entrance-frame{left:12%;right:12%;top:25%;border-width:6px}.building-sign{top:5%;padding:5px 9px}.building-sign img{width:23px;height:23px}.door-badge{width:64px;height:64px}.door-badge img{width:60px;height:60px}.door-label{top:calc(34% + 78px);font-size:7px}.door-handle{height:38px}.side-label{display:none}.control-panel{margin-top:12px;padding:13px}.panel-bottom{align-items:flex-start;flex-direction:column}.settings{width:100%;justify-content:space-between}.footer{font-size:8px}.subtitle{font-size:11px}}
-  @media(max-width:520px){.brand-copy strong{font-size:10px}.brand-copy span{font-size:8px}.brand-mark{width:42px;height:42px}.brand-mark img{width:39px;height:39px}.top-meta{font-size:8px;letter-spacing:.08em}.intro{margin-bottom:5px}.stage{min-height:260px;aspect-ratio:1.2}.building{inset:10% 0 12%}.entrance-frame{left:8%;right:8%;top:28%;border-width:5px}.building-sign strong{font-size:7px}.door-badge{top:30%;width:50px;height:50px}.door-badge img{width:48px;height:48px}.door-label{top:calc(30% + 61px);font-size:6px}.door-handle{top:52%;height:30px}.warning-stripe{height:10%}.controls{display:grid;grid-template-columns:1fr 1fr}.btn{padding:10px 8px;font-size:8px}.btn.primary{grid-column:1/-1}.panel-heading{font-size:9px}.status{font-size:8px}.meter-wrap{width:100%}.settings{flex-wrap:wrap;gap:10px}.setting,.speed-control{font-size:8px}.footer{gap:12px;line-height:1.7}.footer-right{white-space:nowrap}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-
-
-/* ===== LOGIN V2: LOGIN PANEL + AUTHENTICATED WAREHOUSE ENTRY ===== */
-.app.warehouse-login{min-height:100svh;padding-bottom:1px}
-.warehouse-login .main{padding-top:26px;padding-bottom:24px}
-.warehouse-login .intro{margin-bottom:26px}
-.warehouse-login .entry-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,390px);gap:28px;align-items:center;max-width:1320px;margin:0 auto}
-.warehouse-login .stage-wrap{max-width:none;min-width:0}
-.warehouse-login .stage{aspect-ratio:16/8.2;min-height:350px;max-height:540px}
-.warehouse-login .login-panel{position:relative;width:100%;padding:25px 24px 20px;border:1px solid #36b39e66;border-radius:18px;background:linear-gradient(145deg,rgba(10,73,67,.88),rgba(4,35,33,.94));box-shadow:0 22px 65px #001411aa,inset 0 1px #a5ffe526;backdrop-filter:blur(18px);overflow:hidden;transition:opacity .45s ease,transform .45s ease,border-color .3s}
-.warehouse-login .login-panel::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#31d2b5,#ffbd35,transparent);opacity:.85}
-.warehouse-login .login-panel::after{content:"";position:absolute;width:180px;height:180px;right:-100px;top:-110px;border-radius:50%;background:#20d7b333;filter:blur(25px);pointer-events:none}
-.warehouse-login .login-panel-head{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-bottom:21px}
-.warehouse-login .login-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;color:#ffd04d;background:linear-gradient(145deg,#146c60,#073a35);border:1px solid #d9b64c66;box-shadow:0 7px 20px #001d19aa}
-.warehouse-login .login-panel-head h2{margin:0;color:#effff9;font-size:17px;font-weight:900;letter-spacing:.04em}
-.warehouse-login .login-panel-head p{margin:4px 0 0;color:#8ebdb2;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
-.warehouse-login .security-notice{position:relative;z-index:1;display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;padding:11px 12px;border:1px solid #d9a93835;border-radius:10px;background:linear-gradient(100deg,#ffbd3514,#ffbd3508);color:#e9c96e}
-.warehouse-login .security-notice svg{flex:none;margin-top:1px}
-.warehouse-login .security-notice p{margin:0;color:#cdbb86;font-size:10px;line-height:1.55}
-.warehouse-login .login-form{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px}
-.warehouse-login .field-group{display:flex;flex-direction:column;gap:7px}
-.warehouse-login .field-label{padding-left:2px;color:#a9d2c8;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-.warehouse-login .field-control{position:relative}
-.warehouse-login .field-control>svg{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:#6e9e92;pointer-events:none}
-.warehouse-login .login-input{display:block;width:100%;height:48px;padding:0 14px 0 43px;border:1px solid #2d6e63;background:#041f1ddd;border-radius:10px;color:#eafff9;font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
-.warehouse-login .login-input::placeholder{color:#557e74}
-.warehouse-login .login-input:focus{border-color:#31d2b5;background:#052923;box-shadow:0 0 0 3px #31d2b51c,0 0 22px #31d2b512}
-.warehouse-login .login-input:disabled{opacity:.6;cursor:not-allowed}
-.warehouse-login .login-error{display:flex;align-items:flex-start;gap:8px;padding:10px 11px;border:1px solid #fb718555;border-radius:9px;background:#7f1d1d33;color:#fecaca;font-size:10px;line-height:1.5}
-.warehouse-login .login-submit{width:100%;min-height:48px;margin-top:2px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #ffe17c;border-radius:10px;background:linear-gradient(135deg,#ffd54a,#f7a900);color:#17362f;font-size:10px;font-weight:950;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 25px #ffb90026;transition:transform .2s,box-shadow .2s,filter .2s}
-.warehouse-login .login-submit:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 12px 30px #ffb90040}
-.warehouse-login .login-submit:active:not(:disabled){transform:scale(.985)}
-.warehouse-login .login-submit:disabled{opacity:.65;cursor:wait}
-.warehouse-login .login-spinner{width:17px;height:17px;border:2px solid #24473d55;border-top-color:#24473d;border-radius:50%;animation:loginSpin .7s linear infinite}
-@keyframes loginSpin{to{transform:rotate(360deg)}}
-.warehouse-login .login-panel-foot{margin-top:17px;padding-top:13px;border-top:1px solid #4bb39d2b;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#6e9e92;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
-.warehouse-login .login-panel-foot span{display:flex;align-items:center;gap:6px}
-.warehouse-login .login-panel-foot i{width:6px;height:6px;border-radius:50%;background:#39e9a9;box-shadow:0 0 9px #39e9a9}
-.warehouse-login .login-support{position:relative;z-index:1;display:flex;align-items:center;gap:11px;margin-top:17px;padding:13px 12px;border:1px solid rgba(88,111,247,.38);border-radius:12px;background:linear-gradient(110deg,rgba(88,101,242,.13),rgba(10,73,67,.24));color:#eafff9;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}
-.warehouse-login .login-support:hover{transform:translateY(-2px);border-color:rgba(125,139,255,.75);background:linear-gradient(110deg,rgba(88,101,242,.2),rgba(10,73,67,.34));box-shadow:0 9px 24px rgba(0,12,30,.22)}
-.warehouse-login .login-support:focus-visible{outline:2px solid #a5b4fc;outline-offset:3px}
-.warehouse-login .login-support-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid rgba(133,146,255,.4);border-radius:11px;background:rgba(88,101,242,.22);color:#aab4ff}
-.warehouse-login .login-support-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-.warehouse-login .login-support-copy strong{color:#ecf0ff;font-size:11px;font-weight:850;letter-spacing:.03em}
-.warehouse-login .login-support-copy small{color:#a5b5c5;font-size:9px;line-height:1.5}
-.warehouse-login .login-support-action{display:inline-flex;align-items:center;gap:5px;flex:none;color:#c5ccff;font-size:9px;font-weight:850;letter-spacing:.04em}
-.warehouse-login .access-progress{position:relative;z-index:1;padding:12px 0 4px;text-align:center;animation:progressAppear .4s ease both}
-.warehouse-login .access-check{width:58px;height:58px;margin:0 auto 15px;display:grid;place-items:center;border-radius:50%;color:#ffdc70;border:1px solid #e3b43c99;background:#ffbd3515;box-shadow:0 0 0 7px #ffbd350d,0 0 32px #ffbd3525}
-.warehouse-login .access-progress h2{margin:0;color:#f4fff9;font-size:17px;font-weight:900;letter-spacing:.05em}
-.warehouse-login .access-progress p{margin:7px 0 20px;color:#9bc7bd;font-size:11px}
-.warehouse-login .access-meter{height:5px;overflow:hidden;border-radius:20px;background:#173f39}
-.warehouse-login .access-meter span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#0fa38d,#ffca31);animation:accessFill 2.55s cubic-bezier(.2,.75,.25,1) forwards}
-.warehouse-login .access-caption{margin-top:10px;color:#e7c65e;font-size:8px;letter-spacing:.16em;text-transform:uppercase}
-@keyframes accessFill{to{transform:scaleX(1)}}
-@keyframes progressAppear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-.warehouse-login.is-entering .login-panel{animation:loginPanelExit .55s .75s ease forwards;pointer-events:none}
-@keyframes loginPanelExit{to{opacity:0;transform:translateX(18px)}}
-.warehouse-login.is-entering .topbar,.warehouse-login.is-entering .top-divider,.warehouse-login.is-entering .intro,.warehouse-login.is-entering .footer{opacity:0;transition:opacity .65s ease}
-.warehouse-login.is-entering .stage-wrap{animation:cameraEnter 2.55s cubic-bezier(.72,0,.2,1) forwards}
-@keyframes cameraEnter{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.04);filter:brightness(1.12)}72%{transform:scale(1.34) translateY(1vh);filter:brightness(1.3)}100%{transform:scale(1.85) translateY(2vh);opacity:0;filter:brightness(1.7)}}
-.warehouse-login.is-entering::after{opacity:.15}
-@media(max-width:1050px){.warehouse-login .entry-layout{grid-template-columns:minmax(0,1fr) minmax(300px,350px);gap:18px}.warehouse-login .stage{min-height:320px}}
-@media(max-width:820px){.warehouse-login .entry-layout{grid-template-columns:1fr;gap:16px;max-width:760px}.warehouse-login .stage-wrap{max-width:760px;margin:auto;width:100%}.warehouse-login .stage{min-height:300px;max-height:420px}.warehouse-login .login-panel{max-width:520px;margin:0 auto}.warehouse-login .main{padding-top:24px}}
-@media(max-width:520px){.warehouse-login .main{padding-top:20px}.warehouse-login .intro{margin-bottom:4px}.warehouse-login .stage{min-height:250px;aspect-ratio:1.22;max-height:none}.warehouse-login .login-panel{padding:21px 17px 17px;border-radius:15px}.warehouse-login .login-panel-head h2{font-size:15px}.warehouse-login .footer{padding-bottom:18px}.warehouse-login .login-panel-foot{font-size:7px}.warehouse-login .login-support{gap:9px;padding:11px 10px}.warehouse-login .login-support-icon{width:34px;height:34px}.warehouse-login .login-support-copy small{font-size:8px}.warehouse-login .login-support-action{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.warehouse-login.is-entering .stage-wrap{animation:none;opacity:0}.warehouse-login .access-meter span{animation-duration:.01ms}}
-  .warehouse-login .login-panel-head .login-eyebrow {
-  margin: 0 0 8px;
-  color: #e2bf79;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.nocturne { isolation: isolate; position: relative; min-height: 100svh; }
+.nocturne.run { height: 100svh; }
+.nocturne #city > div:first-child svg { width: 100%; display: block; }
+.nocturne .delivery { animation: loginVan 24s linear -7s infinite; }
+.nocturne .roll { animation: loginTyres 24s linear -7s infinite; }
+@keyframes loginVan {
+  0% { transform: translateX(-310px); }
+  25%, 45% { transform: translateX(92px); }
+  100% { transform: translateX(1060px); }
 }
-
-.warehouse-login .login-panel-head h2 {
-  margin: 0;
-  color: #fff3db;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}  
-      
-.warehouse-login .intro h1.portal-title {
-  margin: 12px 0;
-  color: #fff3db;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(44px, 6vw, 88px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
-  text-transform: none;
+@keyframes loginTyres {
+  0% { transform: rotate(-1316deg); }
+  25%, 45% { transform: rotate(0deg); }
+  100% { transform: rotate(3202deg); }
 }
-.warehouse-login .intro h1.portal-title em {
-  color: #e7c382;
-  font-style: italic;
+@media (prefers-reduced-motion: reduce) {
+  .nocturne .delivery { transform: translateX(92px); }
 }
-      `}</style>
-      
-    </div>
-  );
+`}</style>
+ </div>
 }
