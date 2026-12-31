@@ -213,15 +213,15 @@ export default function LoginPage() {
                     <Landmark size={22} />
                   </div>
                   <div>
-                    <h2>Portal Disnaker</h2>
-                    <p>Otorisasi personel</p>
+                    <p className="login-eyebrow">Akses petugas</p>
+                      <h2>Selamat datang</h2>
                   </div>
                 </div>
 
                 <div className="security-notice">
                   <ShieldAlert size={17} />
                   <p>
-                    Sistem terbatas. Akses dimonitor ketat oleh Server Kota.
+                    Sistem terbatas. Akses dimonitor ketat oleh Administrator.
                     Gunakan akun petugas yang telah terdaftar.
                   </p>
                 </div>
