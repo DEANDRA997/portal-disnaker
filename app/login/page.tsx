@@ -100,12 +100,12 @@ export default function LoginPage() {
 
       <main className="main">
         <section className="intro">
-          <div className="eyebrow">Satu mimpi · Satu pelayanan</div>
-          <h1>
-            Gerbang <span>Gudang</span>
+          <div className="eyebrow">Pusat Logistik Kota</div>
+          <h1 className="portal-title">
+            Portal <em>Disnaker</em>
           </h1>
           <p className="subtitle">
-            Pusat penyimpanan dan distribusi logistik Pemerintah Kota
+            Kelola persediaan, transaksi, dan distribusi barang kota.
           </p>
         </section>
 
@@ -576,6 +576,20 @@ export default function LoginPage() {
   letter-spacing: -0.025em;
 }  
       
+.warehouse-login .intro h1.portal-title {
+  margin: 12px 0;
+  color: #fff3db;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(44px, 6vw, 88px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+.warehouse-login .intro h1.portal-title em {
+  color: #e7c382;
+  font-style: italic;
+}
       `}</style>
       
     </div>
