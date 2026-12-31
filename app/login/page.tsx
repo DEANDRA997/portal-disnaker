@@ -557,7 +557,27 @@ export default function LoginPage() {
 @media(max-width:820px){.warehouse-login .entry-layout{grid-template-columns:1fr;gap:16px;max-width:760px}.warehouse-login .stage-wrap{max-width:760px;margin:auto;width:100%}.warehouse-login .stage{min-height:300px;max-height:420px}.warehouse-login .login-panel{max-width:520px;margin:0 auto}.warehouse-login .main{padding-top:24px}}
 @media(max-width:520px){.warehouse-login .main{padding-top:20px}.warehouse-login .intro{margin-bottom:4px}.warehouse-login .stage{min-height:250px;aspect-ratio:1.22;max-height:none}.warehouse-login .login-panel{padding:21px 17px 17px;border-radius:15px}.warehouse-login .login-panel-head h2{font-size:15px}.warehouse-login .footer{padding-bottom:18px}.warehouse-login .login-panel-foot{font-size:7px}.warehouse-login .login-support{gap:9px;padding:11px 10px}.warehouse-login .login-support-icon{width:34px;height:34px}.warehouse-login .login-support-copy small{font-size:8px}.warehouse-login .login-support-action{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.warehouse-login.is-entering .stage-wrap{animation:none;opacity:0}.warehouse-login .access-meter span{animation-duration:.01ms}}
+  .warehouse-login .login-panel-head .login-eyebrow {
+  margin: 0 0 8px;
+  color: #e2bf79;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.warehouse-login .login-panel-head h2 {
+  margin: 0;
+  color: #fff3db;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}  
+      
       `}</style>
+      
     </div>
   );
 }
