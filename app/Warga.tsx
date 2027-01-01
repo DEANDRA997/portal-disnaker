@@ -1,14 +1,15 @@
 'use client'
 import {useState,useRef} from 'react'
 import {masterKomoditas as catalog,keys,display} from './lib/catalog'
-import {facade,arts} from './lib/art'
+import { ikonBarang } from "./lib/ikonBarang";
+import {facade} from './lib/art'
 import history from './lib/riwayat.json'
 
 const types=['Penerimaan Disnaker','Harga jual warga','Harga jual instansi']
 const states=['Semua','EMPTY','OPEN','HOLD']
 const money=(n:number)=>'$'+n.toLocaleString('id-ID')
 const price=(key:string)=>{const x=catalog[key];return [x.buyPrice,x.sellWarga,x.sellInstansi]}
-const art=(key:string)=><span style={{display:'inline-flex'}} dangerouslySetInnerHTML={{__html:arts[keys.indexOf(key)]}}/>
+const art=(key:string)=><span style={{display:'inline-flex'}} dangerouslySetInnerHTML={{__html:ikonBarang(key)}}/>
 function Trend({item,mode}:{item:string,mode:number}){
  const previous=(history as Record<string,number[][]>)[item]
  const points=previous?.slice(-6).map(row=>row[mode])||[]

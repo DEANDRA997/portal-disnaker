@@ -5,7 +5,7 @@ import { simpanSetoran } from '../setoran';
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ChevronRight, Mountain,Recycle,Shirt,Layers,Coins,Settings,CircleDot,Grape,Cherry,Sprout,Milk,Flame,Trees,Fuel,Wheat,Carrot,Apple,Leaf,Citrus,Drumstick,Activity, AlertTriangle, ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine,
+  ChevronRight, Mountain,Recycle,Shirt,Layers,Coins,Grape,Cherry,Sprout,Milk,Flame,Trees,Fuel,Wheat,Carrot,Apple,Leaf,Citrus,CircleDot,Settings,Drumstick,Activity, AlertTriangle, ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine,
   Banknote, Boxes, CalendarDays, CheckCircle2, ChevronDown, Clock3, Download,
   Edit3, FileText, Filter, KeyRound, LayoutDashboard, LoaderCircle, LogOut,
   Menu, Moon, Package, Plus, Search, ShieldAlert, ShieldCheck, Sun, Trash2, TrendingUp,
@@ -29,7 +29,8 @@ function Counter({value}:{value:number}){
  return <span ref={ref}>{number(value)}</span>
 }
 import {masterKomoditas} from "../lib/catalog"
-import {facade,arts} from "../lib/art"
+import { ikonBarang } from "../lib/ikonBarang";
+import {facade} from "../lib/art"
 import { allActors } from "../lib/pembeliKasir";
 const formatDisplayName = (text: string) => {
   if (!text) return text;
@@ -471,7 +472,7 @@ const [sceneMode,setSceneMode]=useState(0)
 const night=sceneMode===0?greeting==='malam':sceneMode===1
 const [compact,setCompact]=useState(false)
 
-function pic(item:string){return <span className='product' dangerouslySetInnerHTML={{__html:arts[items.findIndex(r=>r.item===item)]||''}}/>}
+function pic(item:string){return <span className='product' dangerouslySetInnerHTML={{__html:ikonBarang(item)}}/>}
   const navItems = [
     { id: "overview", label: "Ikhtisar", icon: LayoutDashboard },
     { id: "inventory", label: "Stok Gudang", icon: Warehouse },
