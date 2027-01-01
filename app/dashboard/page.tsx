@@ -1,5 +1,7 @@
 "use client";
 
+import { notaPeriode } from "./notaPeriode";
+import { hariWib } from "../lib/dokumen";
 import BuktiKtp, { type Bukti } from './BuktiKtp';
 import { simpanSetoran } from '../setoran';
 import React, { useEffect, useMemo, useState } from "react";
@@ -53,10 +55,11 @@ const DISCORD_SUPPORT_URL = "https://discord.com/users/882646127541903361";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const todayStr = new Date().toLocaleDateString("en-CA");
+  const todayStr = hariWib();
 
   const [isMounted, setIsMounted] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(20);
+  const [revision, setRevision] = useState(0);
   const [theme, setTheme] = useState<"dark" | "light">("light");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("overview");
@@ -67,7 +70,7 @@ export default function DashboardPage() {
   const [usersList, setUsersList] = useState<any[]>([]);
   const [kasPresidenList, setKasPresidenList] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [hasMore, setHasMore] = useState(false);
+
 
   const [summaryTab, setSummaryTab] = useState<SummaryTab>("HARI_INI");
   const [filterDate, setFilterDate] = useState("");
@@ -120,7 +123,7 @@ export default function DashboardPage() {
         ]);
         if (cancelled) return;
         setTransactions(trxResult.transactions || []);
-        setHasMore(Boolean(trxResult.hasMore));
+        
         setWarehouseStock(stockResult || {});
         setKasPresidenList(kasResult || []);
 
@@ -164,12 +167,23 @@ export default function DashboardPage() {
   const isMenteriOrAdmin = safeRole === "MENTERI" || isAdmin;
 
   const currentMonthStr = todayStr.substring(0, 7);
-  const filteredTransactions = useMemo(() => transactions.filter((trx) => {
-    if (summaryTab === "HARI_INI") return trx.date === todayStr;
-    if (summaryTab === "BULAN_INI") return String(trx.date || "").startsWith(currentMonthStr);
-    if (summaryTab === "CUSTOM") return trx.date === filterDate;
-    return true;
-  }), [transactions, summaryTab, todayStr, currentMonthStr, filterDate]);
+  const period = summaryTab === "HARI_INI" ? todayStr : summaryTab === "BULAN_INI" ? currentMonthStr : filterDate;
+  const showPeriod = activeSection === "ledger" || activeSection === "finance";
+  const periodKey = [period, revision, activeUser?.name].join("|");
+  const [result, setResult] = useState<{key:string; rows:Awaited<ReturnType<typeof notaPeriode>>; failed:boolean} | null>(null);
+  useEffect(() => {
+    if (!showPeriod || !period || !activeUser) return;
+    let active = true;
+    setVisibleCount(20);
+    notaPeriode(period).then(rows => {
+      if (active) setResult({key:periodKey, rows, failed:false});
+    }).catch(() => {
+      if (active) setResult({key:periodKey, rows:[], failed:true});
+    });
+    return () => { active = false; };
+  }, [showPeriod, period, periodKey, activeUser]);
+  const periodMessage = !period ? "Pilih tanggal transaksi." : result?.key !== periodKey ? "Memuat nota…" : result.failed ? "Gagal membaca nota." : "";
+  const filteredTransactions = result?.key === periodKey ? result.rows : [];
 
   const filteredKas = useMemo(() => kasPresidenList.filter((kas) => {
     if (summaryTab === "HARI_INI") return kas.tanggal === todayStr;
@@ -225,27 +239,13 @@ export default function DashboardPage() {
         getTransactions(currentLimit, 0), getWarehouseStock(), getKasNegara(),
       ]);
       setTransactions(trxResult.transactions || []);
-      setHasMore(Boolean(trxResult.hasMore));
+      setRevision(n => n + 1);
       setWarehouseStock(stockResult || {});
       setKasPresidenList(kasResult || []);
       if (isAdmin) setAuditLogs((await getAuditLogs()) || []);
     } catch (error) {
       console.error("Gagal memperbarui data:", error);
       showNotice("error", "Gagal memperbarui data dashboard.");
-    }
-  };
-
-  const handleLoadMore = async () => {
-    setIsLoadingMore(true);
-    try {
-      const result = await getTransactions(20, transactions.length);
-      setTransactions((previous) => [...previous, ...(result.transactions || [])]);
-      setHasMore(Boolean(result.hasMore));
-    } catch (error) {
-      console.error("Gagal memuat transaksi tambahan:", error);
-      showNotice("error", "Transaksi tambahan gagal dimuat.");
-    } finally {
-      setIsLoadingMore(false);
     }
   };
 
@@ -542,11 +542,11 @@ function pic(item:string){return <span className='product' dangerouslySetInnerHT
 </>}
  {activeSection==='finance'&&<>            <section id="finance" className="scroll-mt-24">
               <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                <div><p className="text-[9px] font-black uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300/65">Laporan berkala</p><h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">Ringkasan Keuangan</h2><p className="mt-1 text-xs text-slate-500 dark:text-emerald-100/40">{hasMore?"Ringkasan sementara. Muat semua nota di Buku Besar untuk melihat total lengkap.":"Perhitungan berdasarkan periode laporan yang dipilih."}</p></div>
+                <div><p className="text-[9px] font-black uppercase tracking-[.2em] text-emerald-700 dark:text-emerald-300/65">Laporan berkala</p><h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">Ringkasan Keuangan</h2><p className="mt-1 text-xs text-slate-500 dark:text-emerald-100/40">{periodMessage || "Perhitungan berdasarkan periode laporan yang dipilih."}{result?.failed && <button onClick={()=>setRevision(n=>n+1)}> Coba lagi</button>}</p></div>
                 <div className="flex flex-wrap items-center gap-2">
                   {(["HARI_INI", "BULAN_INI"] as SummaryTab[]).map((tab) => (tab === "HARI_INI" || isPetinggi) && <button key={tab} onClick={() => setSummaryTab(tab)} className={`rounded-xl px-3.5 py-2.5 text-[10px] font-extrabold transition ${summaryTab === tab ? "bg-emerald-700 text-white shadow-lg shadow-emerald-950/15" : "border border-slate-200 bg-white text-slate-500 hover:border-emerald-500/40 dark:border-white/10 dark:bg-white/5 dark:text-emerald-100/55"}`}>{tab === "HARI_INI" ? "Hari Ini" : "Bulan Ini"}</button>)}
                   {isPetinggi && <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-white/5"><CalendarDays size={14} className="text-emerald-600 dark:text-emerald-300" /><input aria-label="Filter tanggal laporan" type="date" value={filterDate} onChange={(event) => { setFilterDate(event.target.value); setSummaryTab("CUSTOM"); }} className="w-[126px] bg-transparent text-[10px] text-slate-600 outline-none dark:text-emerald-100" /></label>}
-                  {isPetinggi && <button onClick={handleExportCSV} className="flex items-center gap-2 rounded-xl border border-emerald-600/20 bg-emerald-600/10 px-3.5 py-2.5 text-[10px] font-extrabold text-emerald-700 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300"><Download size={14} /> Unduh CSV</button>}
+                  {isPetinggi && <button disabled={!!periodMessage} onClick={handleExportCSV} className="flex items-center gap-2 rounded-xl border border-emerald-600/20 bg-emerald-600/10 px-3.5 py-2.5 text-[10px] font-extrabold text-emerald-700 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300"><Download size={14} /> Unduh CSV</button>}
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -593,12 +593,12 @@ function pic(item:string){return <span className='product' dangerouslySetInnerHT
                       <thead className="sticky top-0 z-10 bg-[#f7f5ee] dark:bg-[#2d2924]"><tr className="border-b border-emerald-900/10 text-[8px] font-black uppercase tracking-[.13em] text-slate-500 dark:border-white/10 dark:text-emerald-100/45"><th className="px-4 py-3">Waktu</th><th className="px-3 py-3">Tipe</th><th className="px-3 py-3">Info transaksi</th><th className="px-3 py-3 text-right">Nilai</th><th className="px-3 py-3 text-right">Kas pemerintah</th><th className="px-3 py-3 text-right">Komisi</th><th className="px-4 py-3 text-center">Aksi</th></tr></thead>
                       <tbody className="text-[10px]">
                         {filteredKas.map((kas, index) => <tr key={`kas-${kas.id || index}`} className="border-b border-emerald-500/10 bg-emerald-500/[.035] hover:bg-emerald-500/[.07]"><td className="whitespace-nowrap px-4 py-3 font-bold text-emerald-700 dark:text-emerald-300">{kas.tanggal}<span className="mt-1 block text-[8px] font-medium text-emerald-600/60">Uang kas</span></td><td className="px-3 py-3"><span className="rounded-full bg-emerald-500/10 px-2 py-1 text-[8px] font-black text-emerald-700 dark:text-emerald-300">SUNTIKAN</span></td><td className="px-3 py-3"><p className="font-extrabold text-slate-700 dark:text-emerald-50">{kas.keterangan}</p><p className="mt-1 text-[9px] text-slate-400">Oleh: {kas.penerima}</p></td><td className="px-3 py-3 text-right font-black text-emerald-700 dark:text-emerald-300">+{money(kas.jumlah)}</td><td className="px-3 py-3 text-right font-bold text-emerald-700 dark:text-emerald-300">+{money(kas.jumlah)}</td><td className="px-3 py-3 text-right text-slate-300">—</td><td className="px-4 py-3 text-center text-slate-300">—</td></tr>)}
-                        {tableTransactions.map((trx) => <tr key={trx.id} className="border-b border-slate-100 transition hover:bg-emerald-500/[.035] dark:border-white/5 dark:hover:bg-white/[.025]"><td className="whitespace-nowrap px-4 py-3 font-bold text-slate-700 dark:text-emerald-50">{trx.date}<span className="mt-1 block text-[9px] font-medium text-slate-400">{trx.time}</span></td><td className="px-3 py-3">{trx.type === "OUT" ? <span className="rounded-full border border-rose-500/15 bg-rose-500/5 px-2 py-1 text-[8px] font-black text-rose-600 dark:text-rose-300">OUT</span> : <span className="rounded-full border border-emerald-500/15 bg-emerald-500/5 px-2 py-1 text-[8px] font-black text-emerald-700 dark:text-emerald-300">IN</span>}</td><td className="max-w-[240px] px-3 py-3"><p className="truncate font-extrabold text-slate-700 dark:text-emerald-50" title={formatDisplayName(trx.item)}>{formatDisplayName(trx.item)}</p><p className="mt-1 truncate text-[9px] text-slate-400">Pihak: {trx.actor}</p>{isPetinggi && <p className="mt-1 text-[8px] font-bold tracking-wider text-emerald-700/65 dark:text-emerald-300/45">INPUT BY: {trx.petugas || "Sistem"}</p>}</td><td className="px-3 py-3 text-right font-black text-slate-700 dark:text-emerald-50">{money(trx.total)}</td><td className={`px-3 py-3 text-right font-bold ${Number(trx.gov) >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}`}>{Number(trx.gov) > 0 ? "+" : Number(trx.gov) < 0 ? "−" : ""}{money(Math.abs(Number(trx.gov || 0)))}</td><td className="px-3 py-3 text-right font-bold text-sky-700 dark:text-sky-300">+{money(trx.officerCut)}</td><td className="px-4 py-3"><div className="flex items-center justify-center gap-1.5"><button onClick={() => setEditingTrx(trx)} title="Edit transaksi" className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2 text-amber-700 transition hover:bg-amber-500/15 dark:text-amber-300"><Edit3 size={13}/></button><button onClick={() => handleDeleteTransaction(trx.id)} title="Hapus transaksi" className="rounded-lg border border-rose-500/15 bg-rose-500/5 p-2 text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-300"><Trash2 size={13}/></button></div></td></tr>)}
-                        {filteredKas.length === 0 && tableTransactions.length === 0 && <tr><td colSpan={7} className="px-5 py-14 text-center"><div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-white/5"><FileText size={19}/></div><p className="mt-3 text-xs font-bold text-slate-500 dark:text-emerald-100/50">Tidak ada data pada periode ini</p><p className="mt-1 text-[9px] text-slate-400">Coba ubah filter atau kata pencarian.</p></td></tr>}
+                        {tableTransactions.slice(0,visibleCount).map((trx) => <tr key={trx.id} className="border-b border-slate-100 transition hover:bg-emerald-500/[.035] dark:border-white/5 dark:hover:bg-white/[.025]"><td className="whitespace-nowrap px-4 py-3 font-bold text-slate-700 dark:text-emerald-50">{trx.date}<span className="mt-1 block text-[9px] font-medium text-slate-400">{trx.time}</span></td><td className="px-3 py-3">{trx.type === "OUT" ? <span className="rounded-full border border-rose-500/15 bg-rose-500/5 px-2 py-1 text-[8px] font-black text-rose-600 dark:text-rose-300">OUT</span> : <span className="rounded-full border border-emerald-500/15 bg-emerald-500/5 px-2 py-1 text-[8px] font-black text-emerald-700 dark:text-emerald-300">IN</span>}</td><td className="max-w-[240px] px-3 py-3"><p className="truncate font-extrabold text-slate-700 dark:text-emerald-50" title={formatDisplayName(trx.item)}>{formatDisplayName(trx.item)}</p><p className="mt-1 truncate text-[9px] text-slate-400">Pihak: {trx.actor}</p>{isPetinggi && <p className="mt-1 text-[8px] font-bold tracking-wider text-emerald-700/65 dark:text-emerald-300/45">INPUT BY: {trx.petugas || "Sistem"}</p>}</td><td className="px-3 py-3 text-right font-black text-slate-700 dark:text-emerald-50">{money(trx.total)}</td><td className={`px-3 py-3 text-right font-bold ${Number(trx.gov) >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}`}>{Number(trx.gov) > 0 ? "+" : Number(trx.gov) < 0 ? "−" : ""}{money(Math.abs(Number(trx.gov || 0)))}</td><td className="px-3 py-3 text-right font-bold text-sky-700 dark:text-sky-300">+{money(trx.officerCut)}</td><td className="px-4 py-3"><div className="flex items-center justify-center gap-1.5"><button onClick={() => setEditingTrx(trx)} title="Edit transaksi" className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2 text-amber-700 transition hover:bg-amber-500/15 dark:text-amber-300"><Edit3 size={13}/></button><button onClick={() => handleDeleteTransaction(trx.id)} title="Hapus transaksi" className="rounded-lg border border-rose-500/15 bg-rose-500/5 p-2 text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-300"><Trash2 size={13}/></button></div></td></tr>)}
+                        {(periodMessage || (filteredKas.length === 0 && tableTransactions.length === 0)) && <tr><td colSpan={7} className="px-5 py-14 text-center"><div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-white/5"><FileText size={19}/></div><p className="mt-3 text-xs font-bold text-slate-500 dark:text-emerald-100/50">{periodMessage || "Tidak ada data pada periode ini"}</p><p className="mt-1 text-[9px] text-slate-400">{periodMessage ? (result?.failed && <button onClick={()=>setRevision(n=>n+1)}>Coba lagi</button>) : "Coba ubah filter atau kata pencarian."}</p></td></tr>}
                       </tbody>
                     </table>
                   </div>
-                  {hasMore && <div className="border-t border-slate-100 p-4 text-center dark:border-white/5"><button onClick={handleLoadMore} disabled={isLoadingMore} className="inline-flex items-center gap-2 rounded-xl border border-emerald-600/20 bg-emerald-600/5 px-5 py-2.5 text-[10px] font-extrabold text-emerald-700 transition hover:bg-emerald-600/10 disabled:opacity-50 dark:text-emerald-300">{isLoadingMore && <LoaderCircle size={13} className="animate-spin"/>}{isLoadingMore ? "Memuat data..." : "Tampilkan transaksi lainnya"}<ChevronDown size={13}/></button></div>}
+                  {tableTransactions.length > visibleCount && <div className="border-t border-slate-100 p-4 text-center dark:border-white/5"><button onClick={()=>setVisibleCount(n=>n+20)} className="inline-flex items-center gap-2 rounded-xl border border-emerald-600/20 bg-emerald-600/5 px-5 py-2.5 text-[10px] font-extrabold text-emerald-700 transition hover:bg-emerald-600/10 disabled:opacity-50 dark:text-emerald-300">Tampilkan transaksi lainnya<ChevronDown size={13}/></button></div>}
                 </div></section>}
  {activeSection==='administration'&&<>            {isAdmin && <section id="administration" className="scroll-mt-24">
               <div className="mb-4"><p className="text-[9px] font-black uppercase tracking-[.2em] text-rose-600 dark:text-rose-300/65">Pengaturan</p><h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">Administrasi & Audit</h2><p className="mt-1 text-xs text-slate-500 dark:text-emerald-100/40">Pengelolaan akun personel dan pemantauan aktivitas sensitif.</p></div>
