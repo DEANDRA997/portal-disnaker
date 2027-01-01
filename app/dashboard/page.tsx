@@ -1,5 +1,7 @@
 "use client";
 
+import BuktiKtp, { type Bukti } from './BuktiKtp';
+import { simpanSetoran } from '../setoran';
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -10,7 +12,7 @@ import {
   UserPlus, Wallet, Warehouse, X, XCircle, MessageCircle, ExternalLink,
 } from "lucide-react";
 import {
-  getTransactions, saveTransaction, getWarehouseStock, getActiveUser, logoutUser,
+  getTransactions, getWarehouseStock, getActiveUser, logoutUser,
   getAllUsers, createUser, resetUserPassword, deleteUser, getKasNegara,
   addKasNegara, updateTransaction, deleteTransaction, getAuditLogs,
 } from "../actions";
@@ -28,12 +30,7 @@ function Counter({value}:{value:number}){
 }
 import {masterKomoditas} from "../lib/catalog"
 import {facade,arts} from "../lib/art"
-const allActors = [
-  "Warga (General)", "Nusantara Resto", "Kungkungkhap Resto", "969 Resto",
-  "Tekno garage", "969 garage", "stunberg garage", "max garage", "kungkung garage",
-  "maison rainheart", "kedai YGM", "YGM Center", "sumber rezeki", "Up & Atom", "Black Garage",
-];
-
+import { allActors } from "../lib/pembeliKasir";
 const formatDisplayName = (text: string) => {
   if (!text) return text;
   return text
@@ -85,6 +82,10 @@ export default function DashboardPage() {
   const [quantity, setQuantity] = useState<number | "">("");
   const [pricePerUnit, setPricePerUnit] = useState<number | "">(1000);
   const [isPromo, setIsPromo] = useState(false);
+  const [proofVersion, setProofVersion] = useState(0);
+  const [proof, setProof] = useState<Bukti>({id:'', nik:'', foto:null});
+  const [review, setReview] = useState<Extract<Awaited<ReturnType<typeof simpanSetoran>>, {kind:'review'}> | null>(null);
+  const [acceptRepeat, setAcceptRepeat] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   const [newUsername, setNewUsername] = useState("");
@@ -247,8 +248,15 @@ export default function DashboardPage() {
     }
   };
 
+  function resetProof() {
+    setProofVersion(v=>v+1);
+    setProof({id:'',nik:'',foto:null});
+    setReview(null);
+    setAcceptRepeat(false);
+  }
   const handleTypeChange = (nextType: string) => {
     if (nextType !== "IN" && nextType !== "OUT") return;
+    if(nextType!==trxType)resetProof();
     setTrxType(nextType);
     if (nextType === "IN") setActorName("Warga (General)");
   };
@@ -295,26 +303,22 @@ export default function DashboardPage() {
       }
     }
 
+    if(isSaving)return;
     setIsSaving(true);
     try {
-      const total = cartItems.reduce((sum, cart) => sum + cart.qty * cart.price, 0);
-      const gov = trxType === "OUT" ? total * 0.8 : -total;
-      const officerCut = trxType === "OUT" ? total * 0.2 : 0;
-      const payload = {
-        date: inputDate,
-        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
-        type: trxType,
-        item: cartItems.map((cart) => `${cart.qty}x ${cart.item}`).join(", "),
-        actor: actorName,
-        qty: cartItems.reduce((sum, cart) => sum + cart.qty, 0),
-        price: cartItems[0].price,
-        total,
-        gov,
-        officerCut,
-        petugas: activeUser?.name || "Sistem",
-      };
-      const result = await saveTransaction(payload, cartItems);
-      if (!result.success) throw new Error(result.message||"Transaksi gagal disimpan ke database.");
+      if(!proof.foto || (trxType==='IN' && !proof.nik.trim())) throw Error('Lengkapi bukti transaksi dulu.');
+      const form=new FormData();
+      form.set('id',proof.id);
+      form.set('nik',trxType==='IN'?proof.nik:'');
+      form.set('foto',proof.foto,'bukti');
+      form.set('type',trxType);
+      form.set('actor',trxType==='IN'?'Warga (General)':actorName);
+      form.set('lines',JSON.stringify(cartItems));form.set('date',inputDate);
+      if(review && acceptRepeat)form.set('ticket',review.ticket);
+      const result=await simpanSetoran(form);
+      if(result.kind==='review'){setReview(result);setAcceptRepeat(false);return}
+      if(result.kind==='error')throw Error(result.message);
+      resetProof();
       setCartItems([]);
       setIsPromo(false);
       setQuantity("");
@@ -532,7 +536,7 @@ function pic(item:string){return <span className='product' dangerouslySetInnerHT
  <div className="flex items-center justify-between"><h2>{pic(selected)}{formatDisplayName(selected)}</h2><button aria-label="Tutup" onClick={()=>setSelected('')}><X size={20}/></button></div>
  <p>{labels[items.find(x=>x.item===selected)!.tone]} · {number(warehouseStock[selected]||0)} unit tersedia</p>
  <dl>{[['Batas stabil',number(sel.minHijau)],['Kapasitas',number(sel.stokMax)],['Harga penerimaan',money(sel.buyPrice)],['Harga jual warga',money(sel.sellWarga)],['Harga jual instansi',money(sel.sellInstansi)]].map(([a,b])=><div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
- <button className="act" onClick={()=>{setSelected('');setFind("");setItemName(selected);setQuantity('');if(!cartItems.length){setIsPromo(false);setTrxType('IN');setActorName('Warga (General)')}scrollToSection('transactions')}}>Lanjut ke kasir <ArrowLeftRight size={16}/></button></dialog>}
+ <button className="act" onClick={()=>{setSelected('');setFind("");setItemName(selected);setQuantity('');if(!cartItems.length){if(trxType!=='IN')resetProof();setIsPromo(false);setTrxType('IN');setActorName('Warga (General)')}scrollToSection('transactions')}}>Lanjut ke kasir <ArrowLeftRight size={16}/></button></dialog>}
 </section>
 </>}
  {activeSection==='finance'&&<>            <section id="finance" className="scroll-mt-24">
@@ -565,14 +569,20 @@ function pic(item:string){return <span className='product' dangerouslySetInnerHT
  <label className="lookup"><Search size={16}/><input type="search" placeholder="Cari di katalog…" value={find} onChange={e=>setFind(e.target.value)}/></label>
  <div className="catalog">{!items.some(r=>formatDisplayName(r.item).toLowerCase().includes(find.trim().toLowerCase()))&&<p>Barang tidak ditemukan.</p>}{items.filter(r=>formatDisplayName(r.item).toLowerCase().includes(find.trim().toLowerCase())).map(r=><button type="button" key={r.item} aria-pressed={r.item===itemName} onClick={()=>{setItemName(r.item);setQuantity(1);if(isPromo)setPricePerUnit('');if(window.innerWidth<=760)document.querySelector('.receipt')?.scrollIntoView({behavior:'smooth'})}}>{pic(r.item)}<strong>{formatDisplayName(r.item)}</strong><small>Stok {number(r.qty)}</small></button>)}</div></div>
  <div className="sheet receipt"><div className="cap"><h2>Nota transaksi</h2><FileText size={19}/></div>
- <div className="fieldpair">                      <label className="block space-y-1.5"><span className="text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 dark:text-emerald-100/50">Tanggal transaksi</span><input type="date" value={inputDate} onChange={(event) => setInputDate(event.target.value)} className={inputClass}/></label>                      <label className="block space-y-1.5"><span className="text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 dark:text-emerald-100/50">{trxType === "IN" ? "Sumber barang" : "Pembeli / bisnis"}</span>{trxType === "IN" ? <input value="Warga (General)" readOnly className={`${inputClass} opacity-65`}/> : <select disabled={!!cartItems.length} value={actorName} onChange={(event) => setActorName(event.target.value)} className={inputClass}>{allActors.map((actor) => <option key={actor} value={actor}>{actor}</option>)}</select>}</label></div>
+ <div className="fieldpair">                      <label className="block space-y-1.5"><span className="text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 dark:text-emerald-100/50">Tanggal transaksi</span><input type="date" value={inputDate} onChange={(event) => setInputDate(event.target.value)} className={inputClass}/></label>                      <label className="block space-y-1.5"><span className="text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 dark:text-emerald-100/50">{trxType === "IN" ? "Sumber barang" : "Pembeli / bisnis"}</span>{trxType === "IN" ? <input value="Warga (General)" readOnly className={`${inputClass} opacity-65`}/> : <select disabled={!!cartItems.length} value={actorName} onChange={(event) => {resetProof();setActorName(event.target.value)}} className={inputClass}>{allActors.map((actor) => <option key={actor} value={actor}>{actor}</option>)}</select>}</label></div>
+ {<BuktiKtp kind={trxType==='IN'?'purchase':actorName==='Warga (General)'?'resident':'order'} key={proofVersion} value={proof} disabled={isSaving} onChange={v=>{setProof(v);setReview(null);setAcceptRepeat(false)}}/>}
+ {trxType==='IN'&&review&&<aside role="alert" style={{border:'1px solid #cf9f50',padding:12,borderRadius:8}}>
+ <strong>NIK {proof.nik} sudah menyetor barang ini hari ini</strong>
+ <ul>{review.history.map(r=><li key={r.nota+r.barang}>{r.jam} WIB · {formatDisplayName(r.barang)} · {number(r.jumlah)} unit · {r.petugas}</li>)}</ul>
+ <label><input type="checkbox" checked={acceptRepeat} onChange={e=>setAcceptRepeat(e.target.checked)}/> Barang masih dibutuhkan. Terima setoran ini.</label>
+ </aside>}
  {cartItems.length>0&&<small>Jenis dan pihak transaksi terkunci sampai nota dikosongkan.</small>}
  <div className="chosen">{pic(itemName)}<div>{formatDisplayName(itemName)}<small>Stok {number(warehouseStock[itemName]||0)}</small></div><label><input type="checkbox" checked={isPromo} onChange={e=>{setIsPromo(e.target.checked);setPricePerUnit('')}}/> Promo</label></div>
                        <div className="grid grid-cols-2 gap-3"><label className="block space-y-1.5"><span className="text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 dark:text-emerald-100/50">Jumlah</span><input type="number" min="1" value={quantity} onChange={(event) => setQuantity(event.target.value === "" ? "" : Number(event.target.value))} placeholder="0" className={inputClass}/></label><label className="block space-y-1.5"><span className="text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 dark:text-emerald-100/50">Harga / unit</span><input type="number" min="1" value={pricePerUnit} onChange={(event) => setPricePerUnit(event.target.value === "" ? "" : Number(event.target.value))} readOnly={!isPromo} placeholder="0" className={`${inputClass} ${!isPromo ? "cursor-not-allowed border-emerald-500/20 bg-emerald-500/5 font-bold text-emerald-700 dark:text-emerald-300" : ""}`}/></label></div>
  <button type="button" className="outline-btn" onClick={handleAddToCart}><Plus size={16}/> Tambah ke nota</button>
  <div className="lines">{!cartItems.length&&<p>Nota masih kosong</p>}{cartItems.map((c,k)=><div key={k} className="record"><div>{formatDisplayName(c.item)}<small>{number(c.qty)} × {money(c.price)}</small></div><strong>{money(c.qty*c.price)}</strong><button type="button" aria-label="Hapus barang" onClick={()=>handleRemoveFromCart(k)}><X size={16}/></button></div>)}</div>
  <div className="cap"><span>Total nota</span><h2>{money(cartItems.reduce((a,c)=>a+c.price*c.qty,0))}</h2></div>
- <button className="act" disabled={!cartItems.length||isSaving}>{isSaving?'Menyimpan…':'Simpan nota'}</button></div></form>}
+ <button className="act" disabled={!cartItems.length||isSaving||!proof.foto||(trxType==='IN'&&(!proof.nik.trim()||!!review&&!acceptRepeat))}>{isSaving?'Menyimpan…':'Simpan nota'}</button></div></form>}
  {activeSection==='ledger'&&<section className="ledger">                <div className={`${panelClass} min-w-0 overflow-hidden`}>
                   <div className="flex flex-col gap-3 border-b border-emerald-500/10 p-5 sm:flex-row sm:items-center sm:justify-between"><div><div className="flex items-center gap-2"><div className="rounded-xl bg-sky-500/10 p-2 text-sky-700 dark:text-sky-300"><FileText size={17}/></div><h3 className="text-sm font-black text-slate-900 dark:text-white">Buku Besar Transaksi</h3></div><p className="mt-2 text-[9px] text-slate-400 dark:text-emerald-100/40">Data transaksi berdasarkan filter periode aktif.</p></div><div className="relative w-full sm:max-w-[250px]"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari pihak atau barang..." className={`${inputClass} pl-9 py-2.5 text-[11px]`}/></div></div>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3 dark:border-white/5"><div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 dark:text-emerald-100/35"><Filter size={13}/> PERIODE</div><div className="flex flex-wrap gap-1.5">{(["HARI_INI", ...(isPetinggi ? ["BULAN_INI", "CUSTOM"] : [])] as SummaryTab[]).map((tab) => <button key={tab} onClick={() => setSummaryTab(tab)} className={`rounded-lg px-2.5 py-1.5 text-[9px] font-extrabold ${summaryTab === tab ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-emerald-100/50"}`}>{tab === "HARI_INI" ? "Hari ini" : tab === "BULAN_INI" ? "Bulan ini" : "Tanggal khusus"}</button>)}</div></div>
