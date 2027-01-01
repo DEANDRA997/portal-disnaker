@@ -1,12 +1,13 @@
 "use server";
 
+import { authorizeLogin } from "./lib/loginGuard";
 import { prisma } from "./lib/prisma";
 import {
   clearAuthSession,
   createAuthSession,
   getCurrentUser,
   hashPassword,
-  verifyPassword,
+
   type AuthenticatedUser,
 } from "./lib/auth";
 
@@ -144,37 +145,9 @@ export async function saveTransaction(
 
 export async function loginUser(username: string, password: string) {
   try {
-    if (
-      typeof username !== "string" ||
-      typeof password !== "string" ||
-      !username.trim() ||
-      !password ||
-      username.length > 100 ||
-      password.length > 1024
-    ) {
-      return { success: false, message: "ID Petugas atau Kata Sandi salah!" };
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { username: username.trim() },
-    });
-    if (!user) {
-      return { success: false, message: "ID Petugas atau Kata Sandi salah!" };
-    }
-
-    const passwordCheck = await verifyPassword(password, user.password);
-    if (!passwordCheck.valid) {
-      return { success: false, message: "ID Petugas atau Kata Sandi salah!" };
-    }
-
-    if (passwordCheck.needsRehash) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { password: await hashPassword(password) },
-      });
-    }
-
-    await createAuthSession(user.id);
+    const result = await authorizeLogin(username, password);
+    if ("message" in result) return { success: false, message: result.message };
+    await createAuthSession(result.token);
     return { success: true };
   } catch (error) {
     console.error("Gagal melakukan login:", error);
@@ -240,8 +213,8 @@ export async function createUser(data: {
     if (!name || name.length > 100 || !VALID_ROLES.includes(role)) {
       return { success: false, message: "Nama atau role akun tidak valid." };
     }
-    if (data.password.length < 10 || data.password.length > 1024) {
-      return { success: false, message: "Kata sandi baru minimal 10 karakter." };
+    if (data.password.length < 7 || data.password.length > 1024) {
+      return { success: false, message: "Kata sandi baru minimal 7 karakter." };
     }
 
     await prisma.user.create({
@@ -266,8 +239,8 @@ export async function createUser(data: {
 export async function resetUserPassword(id: string, newPassword: string) {
   try {
     await requireAuth(["ADMIN"]);
-    if (typeof id !== "string" || !id || typeof newPassword !== "string" || newPassword.length < 10 || newPassword.length > 1024) {
-      return { success: false, message: "ID atau kata sandi baru tidak valid. Minimal 10 karakter." };
+    if (typeof id !== "string" || !id || typeof newPassword !== "string" || newPassword.length < 7 || newPassword.length > 1024) {
+      return { success: false, message: "ID atau kata sandi baru tidak valid. Minimal 7 karakter." };
     }
     await prisma.user.update({
       where: { id },
